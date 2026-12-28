@@ -294,7 +294,7 @@ reconstructed 3-D map itself (Section~\ref{sec:discussion})?
 \node[stage=oiverm, text width=5.4cm] (sac) at (4.45,-3.25) {\textbf{SACCADE}\\[2pt]\footnotesize LOCAL neighbour or GLOBAL jump\\
   on the gaze lattice $\rightarrow$ next gaze $g'$};
 \draw[flow] (fix) -- node[above, lab]{L / R\\images} (rec);
-\draw[flow] ($(rec.east)+(0,0.25)$) to[out=0, in=180] node[above, lab, pos=0.7, inner sep=2pt]{fuse} (M.west);
+\draw[flow] ($(rec.east)+(0,0.25)$) to[out=0, in=180] node[above left, lab, pos=0.55, inner sep=2pt]{fuse} (M.west);
 \draw[flow] ($(rec.east)+(0,-0.15)$) to[out=0, in=180] node[below, lab, pos=0.45, inner sep=2pt]{point\\directions} (S.west);
 \draw[flow] (rec.south) -- node[right, lab, text width=2.3cm, align=left]{valid-geometry evidence of the current
   fixation} (sac.north);
@@ -458,7 +458,7 @@ Figure~\ref{fig:fixation} follows one fixation, \#169, through this pipeline.
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[font=\sffamily\scriptsize, >={Stealth[length=2.2mm]},
-  lab/.style={font=\sffamily\scriptsize\bfseries, text=inkc, anchor=south west, inner sep=1pt},
+  lab/.style={font=\sffamily\scriptsize\bfseries, text=inkc, anchor=south west, inner sep=1pt, text depth=0.5ex},
   note/.style={font=\sffamily\scriptsize, text=black!70, align=center},
   flow/.style={->, line width=0.9pt, black!65}]
 \node[anchor=north west, inner sep=0] (pair) at (0,0) {\includegraphics[width=9.7cm]{figures/fig2-pair.png}};
@@ -965,7 +965,7 @@ the head origin meets a surface that is hidden from one of the eyes, and which n
 \centering
 \begin{tikzpicture}[font=\sffamily\scriptsize,
   hdr/.style={font=\sffamily\scriptsize\bfseries, anchor=south west, inner sep=1pt},
-  col/.style={font=\sffamily\scriptsize, anchor=south, inner sep=1pt, text=black!70}]
+  col/.style={font=\sffamily\fontsize{6.3}{7.5}\selectfont, anchor=south, inner sep=1pt, text depth=0.5ex, text=black!70}]
 \def\pw{4.88}
 \foreach \f/\x/\t in {rgb/0/RGB, depth/1/{DEPTH (RANGE)}, instance/2/{INSTANCE (ORACLE, VISUALIZATION ONLY)}} {
   \node[anchor=north west, inner sep=0] (f\f) at ({\x*(\pw+0.25)},0)
@@ -1168,20 +1168,20 @@ visualization & overview figure, offline demo replay & interactive viewer; web p
 \begin{tikzpicture}[font=\sffamily\scriptsize, >={Stealth[length=2.1mm]},
   comp/.style={draw=#1!70!black, fill=#1!10, rounded corners=2pt, line width=0.6pt, dashed, align=center,
                text width=2.8cm, minimum height=1.0cm, inner sep=2.5pt},
-  group/.style={draw=black!30, rounded corners=4pt, inner sep=5pt},
+  group/.style={draw=black!30, rounded corners=4pt, inner sep=2.5pt},
   grp/.style={font=\sffamily\scriptsize\bfseries, text=black!60, anchor=south, inner sep=2pt},
   note/.style={font=\sffamily\scriptsize, text=black!65, align=center},
   flow/.style={->, line width=0.75pt, black!65}]
 \node[comp=oiorange] (ren) at (0,0.95) {\textbf{renderer}\\ Blender, 64 spp};
 \node[comp=oiorange] (mat) at (0,-0.35) {\textbf{stereo matcher}\\ PERFECT / ORACLE};
-\node[comp=oigreen]  (meas) at (3.95,-0.35) {\textbf{local measurement}\\ spherical triangulation};
+\node[comp=oigreen]  (meas) at (3.87,-0.35) {\textbf{local measurement}\\ spherical triangulation};
 \node[comp=oiblue]   (map) at (7.8,0.95) {\textbf{map representation}\\ surfel arrays};
 \node[comp=oiblue]   (fus) at (7.8,-0.35) {\textbf{fusion}\\ 12-mm association};
 \node[comp=oiblue]   (cov) at (7.8,-1.65) {\textbf{cyclopean coverage}\\ 1\degr{} sphere};
-\node[comp=oiverm]   (lat) at (12.05,1.6) {\textbf{gaze lattice}\\ 356 covering views};
-\node[comp=oiverm]   (loc) at (12.05,0.3) {\textbf{local gaze policy}\\ edge $\times$ unseen gain};
-\node[comp=oiverm]   (glo) at (12.05,-1.0) {\textbf{global gaze policy}\\ largest unseen gain};
-\node[comp=oiverm]   (stp) at (12.05,-2.3) {\textbf{stopping rule}\\ no view adds area};
+\node[comp=oiverm]   (lat) at (12.13,1.6) {\textbf{gaze lattice}\\ 356 covering views};
+\node[comp=oiverm]   (loc) at (12.13,0.3) {\textbf{local gaze policy}\\ edge $\times$ unseen gain};
+\node[comp=oiverm]   (glo) at (12.13,-1.0) {\textbf{global gaze policy}\\ largest unseen gain};
+\node[comp=oiverm]   (stp) at (12.13,-2.3) {\textbf{stopping rule}\\ no view adds area};
 \begin{scope}[on background layer]
   \node[group, fit=(ren)(mat)] (gobs) {};
   \node[group, fit=(meas)] (gmeas) {};
@@ -1194,17 +1194,21 @@ visualization & overview figure, offline demo replay & interactive viewer; web p
 \node[grp] at (gpol.north) {GAZE POLICY};
 % baseline data flow
 \draw[flow] (ren.south) -- (mat.north);
-\draw[flow] (mat.east) -- node[note, above]{pairs} (gmeas.west |- mat.east);
-\draw[flow] (gmeas.east |- fus.west) -- node[note, above]{patch} (fus.west);
+\draw[flow] (mat.east) -- (gmeas.west |- mat.east);
+\node[note, anchor=south, inner sep=2pt] at ($(gobs.east |- mat.east)!0.5!(gmeas.west |- mat.east)$) {pairs};
+\draw[flow] (gmeas.east |- fus.west) -- (fus.west);
+\node[note, anchor=south, inner sep=2pt] at ($(gmeas.east |- fus.west)!0.5!(gmem.west |- fus.west)$) {patch};
 \draw[flow] ($(gmeas.east)+(0,-0.2)$) -- ++(0.3,0) |- (cov.west);
 \draw[flow] (fus.north) -- (map.south);
-\draw[flow] (cov.east) -- node[note, below]{$S$, $V$} (gpol.west |- cov.east);
+\draw[flow] (cov.east) -- (gpol.west |- cov.east);
+\node[note, anchor=north, inner sep=2pt] at ($(gmem.east |- cov.east)!0.5!(gpol.west |- cov.east)$) {$S$, $V$};
 \draw[flow] (gmeas.south) -- ++(0,-2.35) -| node[note, pos=0.27, below]{valid-geometry evidence of the current fixation}
   (gpol.south);
 \draw[flow] (gpol.east) -- ++(0.25,0) |- ($(ren.north)+(0,1.65)$) node[note, pos=0.75, above]{next gaze} -- (ren.north);
 % the absent edge
-\draw[->, line width=0.85pt, dash pattern=on 2.5pt off 2pt, oiverm!85!black] (map.east) -- node[above, note,
-  font=\sffamily\tiny, text=oiverm!85!black, text width=1.4cm]{future:\\ map-driven\\ attention} (gpol.west |- map.east);
+\draw[->, line width=0.85pt, dash pattern=on 2.5pt off 2pt, oiverm!85!black] (map.east) -- (gpol.west |- map.east);
+\node[note, anchor=south, inner sep=2pt, font=\sffamily\fontsize{5.5}{6.5}\selectfont, text=oiverm!85!black]
+  at ($(gmem.east |- map.east)!0.5!(gpol.west |- map.east)$) {future:\\ map-driven\\ attention};
 % cross-cutting
 \node[comp=black] (seg) at (2.4,-5.05) {\textbf{segmentation / semantics}\\ none in control};
 \node[comp=black] (head) at (6.4,-5.05) {\textbf{head motion}\\ fixed head};

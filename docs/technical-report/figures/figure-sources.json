@@ -2,11 +2,45 @@
  "facts": {
   "fig2": {
    "fixation": 169,
+   "fusion_matched": 6974,
+   "fusion_new": 53725,
    "gaze_deg": [
     126.12089620440997,
     -10.842951406658003
    ],
-   "new_cells": 131
+   "kind": "local",
+   "map_after": 9384403,
+   "match_lines": 8,
+   "new_cells": 131,
+   "points": 60699
+  },
+  "fig3": {
+   "50": {
+    "depth_pct": 16.37,
+    "seen_pct": 16.59
+   },
+   "200": {
+    "depth_pct": 62.25,
+    "seen_pct": 62.89
+   },
+   "300": {
+    "depth_pct": 88.6,
+    "seen_pct": 89.29
+   },
+   "356": {
+    "depth_pct": 99.26,
+    "seen_pct": 100.0
+   }
+  },
+  "fig4": {
+   "end_deg": [
+    93.00824726409002,
+    -5.193770658894835
+   ],
+   "start_deg": [
+    0.0,
+    0.0
+   ]
   },
   "lattices": {
    "baseline": {
@@ -19,9 +53,26 @@
     "gazes": 496
    }
   },
-  "seen_history_max_abs_difference": 4.440892098500626e-16,
-  "signature": "playground-2-signature.json",
-  "signature_source_run": "playground-sparse-lattice",
+  "macros": {
+   "FusFirst": "0.13",
+   "FusLast": "0.42",
+   "FusMax": "1.95",
+   "FxMapAfter": "9{,}384{,}403",
+   "FxMatched": "6{,}974",
+   "FxNew": "53{,}725",
+   "FxPoints": "60{,}699",
+   "MapMB": "1{,}017",
+   "PtsMax": "65{,}536",
+   "PtsMedian": "65{,}166",
+   "PtsMin": "16{,}730"
+  },
+  "run": "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice",
+  "run_code": {
+   "branch": "playground/sparse-lattice",
+   "head": "70d992ee9cc3843ebefd6ffc81cc2bef81a30bb3",
+   "tracked_dirty": []
+  },
+  "run_freeze_sha256": "3f8bf4bd53180e80de73dcaae99d56349460af39a147202ded0bbd035e2a4a7d",
   "text_values": {
    "99 % SEEN at": "\\#347",
    "Figure 2 gaze": "yaw $126.1\\degr$, pitch $-10.8\\degr$",
@@ -29,6 +80,12 @@
    "SEEN / DEPTH after 300": "\\textsc{seen} \\pct{89.29}, \\textsc{depth} \\pct{88.60}",
    "SEEN / DEPTH after 356": "\\textsc{seen} \\pct{100.00}, \\textsc{depth} \\pct{99.26}",
    "SEEN / DEPTH after 50": "\\textsc{seen} \\pct{16.59}, \\textsc{depth} \\pct{16.37}",
+   "SEEN-without-depth cells": "428 cells",
+   "UNSEEN cells": "0 \\textsc{unseen} cells",
+   "authored solid angle": "\\pct{98.81}",
+   "breakdown": "270.7 / 105.7 / 11.9 / 8.2 / 1.6",
+   "cell coverage": "\\pct{98.93}",
+   "cells": "253{,}023 / 255{,}758",
    "decisions": "355 decisions",
    "first global jump": "first global jump is \\#168",
    "fixations": "356 fixations",
@@ -38,55 +95,64 @@
    "mean SEEN gain, last phase": "\\pct{0.19}",
    "median global saccade": "108\\degr",
    "median local saccade": "13\\degr",
+   "nearest surfel": "median 0.71\\,mm, 90th percentile 2.12\\,mm",
    "phase 1-167": "166 & 0 & \\pct{53.17} & \\pct{52.56}",
    "phase 168-300": "117 & 16 & \\pct{89.29} & \\pct{88.60}",
    "phase 301-356": "32 & 24 & \\pct{100.00} & \\pct{99.26}",
+   "render seconds per pair": "0.76\\,s",
+   "solid-angle coverage": "\\pct{98.82}",
    "stop": "no valid unseen fixation",
-   "surfels": "16{,}943{,}073"
+   "surfels": "16{,}943{,}073",
+   "wall": "416\\,s"
   }
  },
  "inputs": {
-  "/home/claude/f3d-vision/docs/technical-report/figures/fig6-reference-rgb.jpg": "82be125e47901b337489dc861a987b00e0694c5b3707b13c4bcbb1ab8df0326a",
-  "/home/claude/visgraf/foveal-playground/tests/known-answer/playground-2-signature.json": "ddc74a6d4eed432c0fcfe8fa6b366341792fe3740daf70a3bce1b6eb144e52da"
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice-demo-cache/eyes/fix-0169.npz": "776492b4cd10ab7f19fa8fa0925cb6b8b7b2f1a60598f27169ae523954bfb5e2",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/coverage.npz": "88f0fa44693f4b2b9c0b22a2ed2d85d5a76bed0683ec259b3c7cdcf8e9b9c937",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/evaluation.json": "5ecc4828a2448ab6c4ecb15d24932c9748bb5daff855068a290e507c9e86ac42",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/evaluation.npz": "c24462c0cedb14390720dc24b5b40ddfe5d3c7a846d30d035809ba434c05d6fa",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/fixations/fix-0169/calibration.json": "fd01e845d05fadae9429f1b7114ef6fff23b8d5a89d96c2ec12203727a9b565e",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/fixations/fix-0169/points.npz": "602daa0584a05b1b76d9f03e6955184a405ff6e023789b30cb9afc82f044b3c7",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/policy/state-0050.npz": "ff5855e7aa1bdb34fb5a14acbca49bd4412628189ed5f69933b9d2ee8f04d51e",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/policy/state-0168.npz": "f465585f17a1025c852610aada3ae470bafa04658ba0f274a26bd8e2e6a307da",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/policy/state-0169.npz": "5c7a53a674fb0d1e357e4dfc4f047513c6b75666867fc194340581e23edddee3",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/policy/state-0200.npz": "3a10709013a53a6d984a5b75085f00682d4934fcf92b9fb18e55010f929328a9",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/policy/state-0300.npz": "2a688078d75ce7e38b12fb2e4435c68e4dc12a3d629bf1f95ce215d33def1da2",
+  "/home/lvelho/rd/f3d-vision/previews/playground-sparse-lattice/trajectory.json": "9668a5d69eb72f38805d5c9a37c9375ce06eb5820f118650c6121ba60f3c3bd7",
+  "/home/lvelho/rd/f3d-vision/visuals/playground-sparse-lattice-demo/demo-final.png": "3d282f5cac17a27667fdc84b63af56a9e66e4f677fc8158c36091210a15767a8",
+  "/home/lvelho/rd/f3d-vision/visuals/playground-sparse-lattice-demo/final-depth-panorama.png": "f53d6fb805599197fcd25a4fb970a9dd941c02a2b51bf01543d2dbafb2dde224",
+  "/home/lvelho/rd/f3d-vision/visuals/playground-sparse-lattice-demo/final-instance-panorama.png": "bb58360feec7a1378a1207ea439c9c36072258af69026be8a2c814f578452bab",
+  "/home/lvelho/rd/f3d-vision/visuals/playground-sparse-lattice-demo/final-rgb-panorama.png": "a2456c709cd3e0b074d704aac129fdd7ef571f3521c53131265d73053ed41607",
+  "/home/lvelho/rd/f3d-vision/visuals/playground-sparse-lattice-demo/reference-depth-panorama.png": "752c2d947a1619143de00c2d98a19b7f73f9f3fd02d59fc1ee030682ff9b0b14",
+  "/home/lvelho/rd/f3d-vision/visuals/playground-sparse-lattice-demo/reference-instance-panorama.png": "b2faa742be8c09ee3685c28883d0db0395be504327e1154b49c8c6be8935f8bd",
+  "/home/lvelho/rd/f3d-vision/visuals/playground-sparse-lattice-demo/reference-rgb-panorama.png": "7c2e34265888c04ddc683b09bea3687284ab249b99ebe85af16c2a5cfb8e9860"
  },
- "mode": "draft",
+ "mode": "final",
  "outputs": {
-  "fig2-coverage.png": "6d9a830b14f6a04a3f5a46a9d95b633b8cd19f83953a9fd61def73ca34efe6d1",
-  "fig2-depth.png": "dd0f259603f608e1ee62e3f6572458ed285ca67a22cc08067ec564e74c02a299",
-  "fig2-pair.png": "0fa2b13e9f7aa3e0a4707e880eb1f2053e458cce6eb6156833d77aa63b56a668",
-  "fig2-patch3d.png": "1747d4da70ff341d5e92dc07592eb95512251e0f11f603e6c31c1b96a1fc19ff",
-  "fig3-coverage-0050.png": "9da08b729b8aecaa512fc6613f2ffda3bd40a9e25a45806aa53415b441c02292",
-  "fig3-coverage-0200.png": "d08a515e2b9628d81ede7a3a90e92d27e97115129ae6c972ae37cc4f57682c5f",
-  "fig3-coverage-0300.png": "64721d876a555885babfd624749303505259cb966eda9ab939078efd1d834864",
-  "fig3-coverage-0356.png": "41cdf21ec530758a53e9e977b6504cc92ea2550cfdb80867a2c88e54877816ce",
-  "fig4-global.jpg": "ca4dc274b20474393e85b1f9a93426817c334f3aa5e47b42fb9d244b68e04246",
-  "fig4-local.jpg": "091581da0a0b54d35c1bc061888dffa824687e18dfeb30c2b42a112ec81d82a8",
+  "fig2-coverage.png": "36f8a3f18df9af9b5b89f607c1b19d49bb6090ff41a4ea07c42e7a0a0490675c",
+  "fig2-depth.png": "e5a8b57bc1ae700d8ced942adbefe34bcc30cc770ec61dc006b5d56108dcc246",
+  "fig2-pair.png": "7cae17288382fc0dd63b930bf3d0641b11b2a5ab0aac250bc6e64b0b32cb9221",
+  "fig2-patch3d.png": "453731c433bc0d713227b01815cda76fa44a7882a85e867a85ffa5d1946136dc",
+  "fig3-coverage-0050.png": "c6f45dfb87c64abe6ad795038345f1b27832f9997a4477894d034f2b73732ee8",
+  "fig3-coverage-0200.png": "3429034a52a110b4e71c0eb6b509569993491a6d7ddf5e71ab4c9c62c2f40279",
+  "fig3-coverage-0300.png": "b84b6a4ae9da50c1073817c6f129343e54cd9ec4c4998c62ba46bedcc00fb886",
+  "fig3-coverage-0356.png": "751d5de31a48a4238b52826d4696f2c0ef28c8486b1ed3dae73165a4ffe84fb5",
+  "fig4-global.jpg": "9942c441b1f86ea65c6dcd13760a4104ef4ed023b5fa1edabf516728d3e70736",
+  "fig4-local.jpg": "9d8334ebbba6bd776d2e5b9092c7c846fbeb67547fd4984df22545bc906e25fe",
   "fig5-global-356.csv": "a9a914bfbeca1c3af63ce226592461dbc22af6453ff7e423c644e4e1bb12b565",
   "fig5-growth-356.csv": "282686b0481fe82906cb5489e3d80ac024b94906e4158f9fa7906631c9b42823",
-  "fig6-evaluation.png": "b721991f92ef4d7962ead36027a52070e2a89642562d4df8fdfafebcedc2f377",
-  "fig6-final-depth.png": "71c2fabcf7beb723b9062c44e62795212706b12c036de92a0b9d018459576420",
-  "fig6-final-instance.png": "ddb95150c9ec8210790031141bf81a1de6ffa235d79294f8a6a6542de2024a75",
-  "fig6-final-rgb.jpg": "61f95d64ddfb0831603fd57038aaabf68c174734a077e1b1d861be81e3c9bbf5",
-  "fig6-map3d.jpg": "22a5b988223f3694091a886f2d23d4c6b660a15f2839b40610edbcaaa087f718",
-  "lattice-baseline.png": "72e868910e4ad6bae6d2892498638b0ec2745dd7b95e32787471f0bce012b83c",
-  "lattice-pitch.png": "d56ea3eb50e1c42044bff0f6710e31fe2e4e2571961b6461f0fadf6f4b61ce69",
-  "report-facts.tex": "ed06fac9b49eaac06dc64485e816c1ce53e93b83a8ad1d27077f3b2d94b02487"
+  "fig6-evaluation.png": "f5641ad17a5942e247c9126adf1a57fbd0193d394c1093e7f979f134a9ce4bf4",
+  "fig6-final-depth.png": "f53d6fb805599197fcd25a4fb970a9dd941c02a2b51bf01543d2dbafb2dde224",
+  "fig6-final-instance.png": "bb58360feec7a1378a1207ea439c9c36072258af69026be8a2c814f578452bab",
+  "fig6-final-rgb.jpg": "72084ab74cc9dd43068243092a6b60b1989b479e945a2581c44d794c22ff1041",
+  "fig6-map3d.jpg": "933b150acc662a9b908e0824f43784b67835b850f9d75dc32a748b1dcf377996",
+  "fig6-reference-depth.png": "4731008496bdb88747a74f7a7541102afa9707abdafc79cc4325b2fe8384b12e",
+  "fig6-reference-instance.png": "38a3f5d3283b2ce8c5c9da8875568d61070725a7c5b508bcb8ecb79467122c7f",
+  "fig6-reference-rgb.jpg": "82be125e47901b337489dc861a987b00e0694c5b3707b13c4bcbb1ab8df0326a",
+  "lattice-baseline.png": "82fa1f5a8fa15cc6a0e4d675ba703580d04fd247c93b6b1f2eb3ed57a1fcb471",
+  "lattice-pitch.png": "de997ef5ee941f58f2438ae33e0d76ae72c642e6d36f28fb733f161a24349af1",
+  "report-facts.tex": "566775c170f734fc9dfdab08efadf3f2557382ef08633fae6fb919591a3efed1"
  },
- "pending": [
-  "fig2-pair.png",
-  "fig2-depth.png",
-  "fig2-patch3d.png",
-  "fig6-final-rgb.jpg",
-  "fig6-final-depth.png",
-  "fig6-final-instance.png",
-  "fig6-map3d.jpg",
-  "fig6-evaluation.png",
-  "fig3-coverage-0050.png (DEPTH)",
-  "fig3-coverage-0200.png (DEPTH)",
-  "fig3-coverage-0300.png (DEPTH)",
-  "fig3-coverage-0356.png (DEPTH)",
-  "fig2-coverage.png (DEPTH)",
-  "fig4-*.jpg (backdrop)"
- ],
+ "pending": [],
  "schema": "active-foveal-report-figures-2"
 }
