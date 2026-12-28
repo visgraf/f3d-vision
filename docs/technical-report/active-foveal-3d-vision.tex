@@ -175,7 +175,8 @@ within 12\,mm. The sensor, the geometry, the fusion and the evaluation are uncha
 (Section~\ref{sec:experiments}) and the standalone playground (Section~\ref{sec:standalone}). v0 is kept as a comparison.
 
 \paragraph{How claims are labelled.} Numbers in this report are of four kinds. \truth{MEASURED} values come from an
-identified run; unless stated otherwise, the official reproduction of Section~\ref{sec:equivalence}.
+identified run; unless stated otherwise, the \emph{baseline run}, whose official reproduction is described in
+Section~\ref{sec:equivalence}.
 \truth{PARAMETER} values are configured settings. \truth{DERIVED} quantities and images are computed from run products.
 \truth{REFERENCE / EVALUATION} denotes the independent Blender reference used only after a run is frozen. Information
 that comes from the renderer's internal geometry is called \truth{ORACLE} and is used only where declared: for
@@ -445,7 +446,7 @@ direction. There, however, the parallax is small and the range is poorly conditi
 
 \paragraph{The metric patch.} The valid triangulated points form the fixation's local metric patch in \Hz{}. Each point
 carries its left-eye RGB (display only) and the oracle Object Index of its pixel (visualization only). MEASURED over
-the official run, a fixation yields a median of \PtsMedian{} points (minimum \PtsMin{}, maximum \PtsMax{}; the whole
+the baseline run, a fixation yields a median of \PtsMedian{} points (minimum \PtsMin{}, maximum \PtsMax{}; the whole
 core is 65{,}536).
 As a diagnostic, each point is also compared with the renderer's left Position. This error is recorded, never used.
 The patch is then fused into $M$ (Section~\ref{sec:map}), and its directions update the coverage memory $S$
@@ -515,9 +516,9 @@ stores the oracle Object Index of its creating point, which is used only for a s
 Support counts and first-fixation provenance make it possible to trace when and how often each part of the scene was
 measured.
 
-\paragraph{Storage, honestly.} The map is deliberately unoptimized. MEASURED for the official run: the final map holds
+\paragraph{Storage, honestly.} The map is deliberately unoptimized. MEASURED for the baseline run: the final map holds
 16{,}943{,}073 surfels and its archive takes \MapMB{}\,MB; the complete run directory, including every fixation's point
-patch, is 2.0\,GB. Fusion is the largest host-side cost, 103.4\,s of the 413\,s wall time. Its cost per fixation goes
+patch, is 2.0\,GB. Fusion is the largest host-side cost, 105.7\,s of the 416\,s wall time. Its cost per fixation goes
 from a mean of \FusFirst{}\,s over the first 100 fixations to \FusLast{}\,s over the last 100, with a maximum of
 \FusMax{}\,s. Compact representations are an obvious playground experiment (Section~\ref{sec:extension}).
 
@@ -555,7 +556,7 @@ fractions of $4\pi$.
 \emph{observation}: the fovea was pointed there. \textsc{depth} records \emph{measurement}: the fixation produced
 metric points in that direction. The map $M$ holds the \emph{reconstructed geometry} itself. Coverage is updated from
 the current fixation's points; it never queries the map. A \textsc{seen} cell without depth is a direction that was
-looked at but returned no measurement, for instance a window with nothing behind it. In the official run, 428 cells end
+looked at but returned no measurement, for instance a window with nothing behind it. In the baseline run, 428 cells end
 in that state.
 
 \paragraph{Seams and poles.} Longitude wraps around, so column indices are taken modulo 360. The footprint is computed
@@ -589,7 +590,7 @@ Figure~\ref{fig:coverage} shows the coverage memory at four stages of the run.
 \end{tikzpicture}
 \caption{\textbf{Cyclopean coverage memory at four stages} (\truth{CONTROLLER-TIME}; the state the policy actually
 used). Equirectangular, yaw $-180\degr \rightarrow +180\degr$ from left to right, pitch $+90\degr$ at the top. Percentages
-are fractions of $4\pi$ (MEASURED, official run). The walks cover contiguous regions and leave gaps between them, which
+are fractions of $4\pi$ (MEASURED, baseline run). The walks cover contiguous regions and leave gaps between them, which
 the later fixations close one lattice view at a time. The final state has 0 \textsc{unseen} cells; the remaining
 \pct{0.74} is \textsc{seen} without depth.}
 \label{fig:coverage}
@@ -675,7 +676,7 @@ scientific stop: the whole sphere has been seen. A safety cap of 600 fixations g
 
 \paragraph{What the policy does not use.} There is no object identity, no object scheduler, no semantic state and no
 learned component. The oracle Object Index never reaches the policy, and neither does the 3-D map. Because the
-decision is deterministic, every saved decision state can be replayed. In the official run, all 355 decisions were
+decision is deterministic, every saved decision state can be replayed. In the baseline run, all 355 decisions were
 re-decided identically (MEASURED, run checks).
 
 Figure~\ref{fig:trajectory} shows the complete gaze trajectory. Panel (a) shows the local walks, each starting where a
@@ -717,7 +718,7 @@ global jump landed; panel (b) shows the 40 jumps themselves. The first global ju
   \end{scope}
 \end{tikzpicture}
 \caption{\textbf{The complete gaze trajectory, 356 fixations over the 360\degr{} sphere} (\truth{CONTROLLER-TIME}; gazes
-and decisions from the official run). Equirectangular, yaw left to right, pitch up. The background is the final
+and decisions from the baseline run). Equirectangular, yaw left to right, pitch up. The background is the final
 reconstructed RGB panorama, lightened (\truth{DERIVED}). (a) Local saccades (solid blue) step between neighbouring
 lattice gazes and follow measured surface into unexplored territory. The rings about the eye baseline appear as curves
 that close around yaw $\pm90\degr$. (b) Global jumps (dashed vermilion) carry the gaze to the lattice view with the most
@@ -776,7 +777,7 @@ reproduces the accepted fusion rule bitwise on a known-answer test.
 
 \paragraph{The truth firewall.} The evaluation reference is \emph{unavailable during control}. An audit hook records
 every file the host opens during \code{explore}, and the freeze record states that none of them belongs to the
-reference. Only after verifying the freeze does \code{evaluate} open the reference. MEASURED for the official run:
+reference. Only after verifying the freeze does \code{evaluate} open the reference. MEASURED for the baseline run:
 2{,}512 files were opened during control, none of them under the reference.
 
 \paragraph{Dependencies.} The explorer reuses accepted project modules without copying them. By role, these are:
@@ -788,7 +789,8 @@ reference image (the last two hash-checked). The architecture document gives the
 
 \subsection{Official baseline and bitwise reproduction}\label{sec:equivalence}
 
-The present baseline was first run as a playground experiment (Section~\ref{sec:experiments}) and frozen. It was then
+The present baseline was first run as a playground experiment (Section~\ref{sec:experiments}) and frozen. That frozen run
+is the \emph{baseline run} of this report. Its code was then
 promoted into the official, tagged code baseline (tag \code{greedy-foveal-playground-baseline-2}). The promotion changed
 only documentation strings and comments, in one file, and this was checked mechanically. A clean run of the official code
 was then compared with the frozen run by an equivalence checker. Its rules were declared before the run: control-path
@@ -853,12 +855,12 @@ reconstruction targets, and no claim is made about them.
 % ================================================================ 11
 \section{Results}\label{sec:results}
 
-Table~\ref{tab:results} gives the headline numbers of the official reproduction, and Figure~\ref{fig:growth} shows how
+Table~\ref{tab:results} gives the headline numbers of the baseline run, and Figure~\ref{fig:growth} shows how
 coverage grew.
 
 \begin{table}[h]
 \centering\small
-\caption{Final result of the official reproduction (MEASURED; bitwise identical to the frozen baseline in every
+\caption{Final result of the baseline run (MEASURED; the official reproduction is bitwise identical in every
 control-path value). Coverage percentages refer to the first-hit reference, not to all scene surfaces.}
 \label{tab:results}
 \begin{tabular}{@{}l r@{}}
@@ -873,9 +875,9 @@ first-hit reference cells within 12\,mm & \pct{98.93} \;(253{,}023 / 255{,}758) 
 first-hit reference solid angle within 12\,mm & \textbf{\pct{98.82}} \\
 \quad authored objects only (Object Index $>0$) & \pct{98.81} \\
 distance to nearest surfel, covered cells & median 0.71\,mm, 90th percentile 2.12\,mm \\
-wall time & 413\,s \\
-\quad render / fusion / correspond. / geometry / policy & 269.9 / 103.4 / 11.9 / 8.2 / 1.6\,s \\
-post-hoc evaluation & 26.8\,s \\
+wall time & 416\,s \\
+\quad render / fusion / correspond. / geometry / policy & 270.7 / 105.7 / 11.9 / 8.2 / 1.6\,s \\
+post-hoc evaluation & 27.4\,s \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -917,7 +919,7 @@ post-hoc evaluation & 26.8\,s \\
 \end{axis}
 \end{tikzpicture}
 \caption{\textbf{Growth of \textmd{\textsc{seen}} and \textmd{\textsc{depth}} with fixation number} (\truth{CONTROLLER-TIME}, MEASURED,
-official run; the dashed curve is the first edition's official run). Ticks along the bottom mark the 40 global saccades.
+baseline run; the dashed curve is the first edition's run). Ticks along the bottom mark the 40 global saccades.
 \textsc{seen} and \textsc{depth} nearly coincide because almost every direction that was looked at also returned depth.
 The curve is nearly straight up to the stop, where v0's flattens into a long tail.}
 \label{fig:growth}
@@ -936,7 +938,7 @@ The curve is nearly straight up to the stop, where v0's flattens into a long tai
 
 \begin{table}[h]
 \centering\small
-\caption{Exploration phases (MEASURED, official run; \textsc{seen} and \textsc{depth} at the end of each phase).}
+\caption{Exploration phases (MEASURED, baseline run; \textsc{seen} and \textsc{depth} at the end of each phase).}
 \label{tab:phases}
 \begin{tabular}{@{}l c c c c@{}}
 \toprule
@@ -996,7 +998,7 @@ in the run). Stippled grey = nothing reconstructed in that direction.
 (\truth{DERIVED}).
 (d) Post-hoc evaluation over the reference sphere: \pct{98.82} of the first-hit reference solid angle is
 reconstructed within 12\,mm; the windows (white) have no first hit. Panels (a)--(c) are images from the accepted
-demonstration of this baseline, made from the frozen run that the official reproduction matches bitwise.}
+demonstration of the same run.}
 \label{fig:final}
 \end{figure}
 
@@ -1020,7 +1022,7 @@ unseen holes.
 \caption{The first edition's baseline and three gaze-lattice experiments, same scene and same sensor (MEASURED, each from
 its own run). Coverage within 12\,mm is the fraction of the first-hit reference solid angle. The all-global
 tail counts the jumps after the last local saccade. ``Near-axis'' is the \textsc{depth} fraction of the solid angle
-within 15\degr{} of the eye baseline. The present baseline's column is the official run.}
+within 15\degr{} of the eye baseline.}
 \label{tab:experiments}
 \begin{tabularx}{\linewidth}{@{}X r r r r@{}}
 \toprule
@@ -1037,7 +1039,7 @@ final \textsc{depth} & \pct{98.28} & \pct{99.31} & \textbf{\pct{99.26}} & \pct{9
 coverage within 12\,mm & \pct{98.32} & \pct{98.82} & \textbf{\pct{98.82}} & \pct{98.83} \\
 near-axis \textsc{depth} & \pct{92.06} & \pct{93.10} & \textbf{\pct{93.31}} & \pct{93.31} \\
 surfels (millions) & 16.52 & 16.70 & \textbf{16.94} & 16.97 \\
-wall time & 733\,s & 665\,s & \textbf{413\,s} & 399\,s \\
+wall time & 733\,s & 665\,s & \textbf{416\,s} & 399\,s \\
 \midrule
 outcome & first baseline & accepted & \textbf{present baseline} & accepted, not adopted \\
 \bottomrule
@@ -1053,7 +1055,7 @@ from where the eyes looked alone. But each of the 496 gazes was fixated exactly 
 
 \paragraph{Baseline rings: does aligning the lattice with the eyes make it sparser?} The second experiment changed only
 the construction of the lattice, from rings of constant pitch to rings about the eye baseline
-(Figure~\ref{fig:lattice}b). This saved 140 fixations (\pct{28}) and about 250\,s, with no unseen cell, no tail and the same
+(Figure~\ref{fig:lattice}b). This saved 140 fixations (\pct{28}) and 249\,s, with no unseen cell, no tail and the same
 coverage within 12\,mm (0.98823 of the solid angle in both runs). The median unseen fraction of a chosen local view rose
 from 0.60 to 0.85. This lattice became the present baseline.
 
@@ -1322,12 +1324,12 @@ RTX 4090):
 .venv/bin/python tools/greedy_foveal/compare.py check --run RUN
 \end{verbatim}}
 
-\paragraph{Measured source of this report.} Unless a sentence names another run, MEASURED values come from the official
-reproduction run (\nolinkurl{previews/greedy-foveal-official-baseline-2/}, freeze record SHA-256 \code{e090d629\ldots}). It
-was made from commit \code{a5f1aae} and is bitwise equivalent to the frozen run in every control-path product. The other
-columns of Table~\ref{tab:experiments} come from the reports listed above. The figures were produced by
-\nolinkurl{docs/technical-report/make_figures.py} from the official run, from the accepted demonstration's images and,
-for Figure~\ref{fig:lattice}, from the lattice construction alone. No scene was rendered for this report.
-\nolinkurl{figures/figure-sources.json} records the hash of every input and output.
+\paragraph{Measured source of this report.} Unless a sentence names another run, MEASURED values come from the baseline
+run (\nolinkurl{previews/playground-sparse-lattice/}, freeze record SHA-256 \code{3f8bf4bd\ldots}), made from commit
+\code{70d992e}. The official reproduction, made from commit \code{a5f1aae}, is bitwise equivalent to it in every
+control-path product; its wall time was 413\,s. The other columns of Table~\ref{tab:experiments} come from the reports
+listed above. The figures were produced by \nolinkurl{docs/technical-report/make_figures.py} from the baseline run, from
+the images of its accepted demonstration and, for Figure~\ref{fig:lattice}, from the lattice construction alone. No scene
+was rendered for this report. \nolinkurl{figures/figure-sources.json} records the hash of every input and output.
 
 \end{document}

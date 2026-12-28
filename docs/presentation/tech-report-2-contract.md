@@ -8,8 +8,8 @@ figure script; Claude Code finishes the figures and the PDF on the workstation.
 |---|---|
 | branch | `presentation/tech-report-2` (PROPOSED name), from `main` `bbee8ef` |
 | first edition | tag `active-foveal-3d-vision-tech-report`: the v0 baseline, 542 fixations. The tag does not move. |
-| run documented | the official baseline, `previews/greedy-foveal-official-baseline-2/` (code `a5f1aae`, `freeze.json` sha256 `e090d629…0559`; Engineering-2 report) |
-| images | the accepted demo of the same baseline, `visuals/playground-sparse-lattice-demo/`, and its cache `previews/playground-sparse-lattice-demo-cache/` ([demo report](official-baseline-demo-report.md)) |
+| run documented | the frozen baseline run (Playground-2), `previews/playground-sparse-lattice/` (code `70d992e`, `freeze.json` sha256 `3f8bf4bd…4a7d`). Engineering-2's official reproduction is bitwise equal to it in every control-path product, but its `.npz` arrays were removed on 2026-11-30 ([record](../process/records/2026-12-28-prevented-figure-script-removed-arrays.md)). |
+| images | the accepted demo of the same run, `visuals/playground-sparse-lattice-demo/`, and its cache `previews/playground-sparse-lattice-demo-cache/` ([demo report](official-baseline-demo-report.md)) |
 | standalone playground | `visgraf/foveal-playground` at `3bacd88` (2026-11-02): the same baseline, extracted, with a committed signature of the Playground-2 run |
 
 ## 1. What changes
@@ -19,7 +19,7 @@ figure script; Claude Code finishes the figures and the PDF on the workstation.
    except for run-derived numbers.
 2. **New sections:** the three gaze-lattice experiments (Playground-1, -2, -3) against v0, and the standalone
    playground. New figure: the two lattices.
-3. **`make_figures.py`** reads the official Engineering-2 run and the Playground-2 demo, and writes the run-derived
+3. **`make_figures.py`** reads the frozen Playground-2 run and its demo, and writes the run-derived
    numbers that the text quotes to `figures/report-facts.tex`. It checks the numbers typed in the text against the run.
 4. **`check_repository_layout.py`** declares the new files.
 
@@ -41,14 +41,18 @@ Figures 2 and 7, the DEPTH part of the coverage images, and the backdrop of Figu
 ## 4. Commands and cost classes
 
 From an isolated worktree at the branch head, with the `.venv` symlink; `scenes/` is not needed. All are Interactive or
-Batch; nothing is rendered.
+Batch; nothing is rendered, and no new run or smoke run is part of this step.
+
+**Before C1**, confirm the premise: `previews/playground-sparse-lattice/` holds 715 `.npz` files (356 point patches, 356
+decision states, `coverage`, `evaluation`, `final-map`), and `previews/playground-sparse-lattice-demo-cache/eyes/` holds
+356. If not, reject the contract.
 
 | # | command | must |
 |---|---|---|
 | C1 | `.venv/bin/python tools/repository/check_repository_layout.py`; `.venv/bin/python docs/technical-report/make_figures.py selftest` | 0 failures; `SELFTEST PASS (4/4)` |
 | C2 | `.venv/bin/python docs/technical-report/make_figures.py` | exit 0; `mode final`, `0 pending`, `text check 30 / 30` |
-| C3 | `git diff --exit-code -- docs/technical-report/figures/fig5-growth-356.csv docs/technical-report/figures/fig5-global-356.csv` | no difference: the official run has the gazes and histories of the signature |
-| N1 | `.venv/bin/python docs/technical-report/make_figures.py --shared <scratch>`, where `<scratch>/previews/greedy-foveal-official-baseline-2` is a symlink to the v0 run `previews/greedy-foveal-official-baseline` | FAIL: `STOP … is not the official Engineering-2 freeze` |
+| C3 | `git diff --exit-code -- docs/technical-report/figures/fig5-growth-356.csv docs/technical-report/figures/fig5-global-356.csv` | no difference: the run on disk still has the gazes and histories of its signature |
+| N1 | `.venv/bin/python docs/technical-report/make_figures.py --shared <scratch>`, where `<scratch>/previews/playground-sparse-lattice` is a symlink to `previews/greedy-foveal-official-baseline-2` | FAIL: `STOP … is not the frozen baseline run's freeze` |
 | C4 | the build of `docs/technical-report/README.md`, then copy the PDF out of `build/` | no error, no undefined reference |
 | C5 | `pdftotext docs/technical-report/active-foveal-3d-vision.pdf - \| grep -cwE "pending\|PENDING\|DRAFT"` | `0` |
 | C6 | look at every page that has a figure | no overlap, no clipped label, no stamped image |

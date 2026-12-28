@@ -56,10 +56,10 @@ architecture diagrams) and Figure 6 (the growth curve) are drawn by LaTeX itself
 `make_figures.py` writes every raster figure, the growth-curve data and `figures/report-facts.tex`. It reads only
 existing products and renders nothing:
 
-- **The official Engineering-2 run**, `previews/greedy-foveal-official-baseline-2/`, in the workstation's shared checkout:
+- **The frozen baseline run** (Playground-2), `previews/playground-sparse-lattice/`, in the workstation's shared checkout:
   the trajectory, the coverage history, the saved decision states, the #169 point patch and calibration, and the post-hoc
   evaluation. The run's `freeze.json` is pinned by sha256 and verified before anything is read.
-- **The accepted demo of the same baseline** ([report](../presentation/official-baseline-demo-report.md)):
+- **The accepted demo of the same run** ([report](../presentation/official-baseline-demo-report.md)):
   - the final and reference panoramas in `visuals/playground-sparse-lattice-demo/`;
   - the 3-D map view, cropped from `demo-final.png` (hash-checked against the demo report);
   - the #169 eye crops in `previews/playground-sparse-lattice-demo-cache/`.
@@ -83,7 +83,11 @@ stamped PENDING, and the numbers that need the run print as `pending`.
 
 ## Measured source
 
-Unless the text names another run, MEASURED numbers come from the official Engineering-2 run (`freeze.json` sha256
-`e090d629…`, made at `a5f1aae`), bitwise equivalent to the frozen Playground-2 run in every control-path product (23 / 23
-equivalence checks). Headline values: 356 fixations; 100.00 % SEEN; 99.26 % DEPTH; 315 local / 40 global saccades;
-16,943,073 surfels; 98.82 % of the first-hit reference solid angle within 12 mm (98.93 % of cells); 413 s.
+Unless the text names another run, MEASURED numbers come from the frozen baseline run (Playground-2, `freeze.json` sha256
+`3f8bf4bd…`, made at `70d992e`). Engineering-2's official reproduction is bitwise equivalent to it in every control-path
+product (23 / 23 equivalence checks). Headline values: 356 fixations; 100.00 % SEEN; 99.26 % DEPTH; 315 local / 40 global
+saccades; 16,943,073 surfels; 98.82 % of the first-hit reference solid angle within 12 mm (98.93 % of cells); 416 s.
+
+The official reproduction itself (`previews/greedy-foveal-official-baseline-2/`) can no longer feed the figures: its
+arrays were removed on 2026-11-30 (see the
+[record](../process/records/2026-12-28-prevented-figure-script-removed-arrays.md)).

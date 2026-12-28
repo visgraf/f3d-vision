@@ -4,8 +4,8 @@
     python3 docs/technical-report/make_figures.py --draft SIGNATURE        # no run products: see below
     python3 docs/technical-report/make_figures.py selftest                 # the text check can fail
 
-The default mode runs on the workstation.  It reads the official Engineering-2 run
-(``previews/greedy-foveal-official-baseline-2/``) and the accepted demo of the same baseline
+The default mode runs on the workstation.  It reads the frozen baseline run (Playground-2,
+``previews/playground-sparse-lattice/``) and the accepted demo of the same run
 (``visuals/playground-sparse-lattice-demo/`` and its eye cache) and writes the report figures to ``figures/``, together
 with ``figures/report-facts.tex``: the run-derived numbers that the text quotes through macros.  It renders no scene,
 runs no experiment and never opens the Breadth-1 reference EXR: the reference panoramas and the 3-D map view are the
@@ -13,7 +13,7 @@ demo's own images.  The run's freeze is pinned by sha256 and verified before any
 
 ``--draft SIGNATURE`` writes what can be computed WITHOUT the run, from the signature committed in
 visgraf/foveal-playground (``tests/known-answer/playground-2-signature.json``: every gaze, and the SEEN / DEPTH
-histories, of the bitwise-equal Playground-2 run): the trajectory, the growth curve and the lattice figure.  Every other
+histories, of the same run): the trajectory, the growth curve and the lattice figure.  Every other
 image is stamped PENDING and every other number becomes a visible ``pending`` macro.  A draft is never a final report.
 
 Both modes check the numbers written literally in the .tex against the values computed here, and exit nonzero on a
@@ -47,8 +47,8 @@ import visuals as VS  # noqa: E402
 
 OUT = HERE / "figures"
 TEX = HERE / "active-foveal-3d-vision.tex"
-RUN_REL = "previews/greedy-foveal-official-baseline-2"           # Engineering-2 official reproduction
-RUN_FREEZE_SHA256 = "e090d629408ee1106ad35cb129d32720533f068a3d48bbbaf3c82dc20b800559"   # Engineering-2 report, section 4
+RUN_REL = "previews/playground-sparse-lattice"                   # the frozen baseline run (code 70d992e)
+RUN_FREEZE_SHA256 = "3f8bf4bd53180e80de73dcaae99d56349460af39a147202ded0bbd035e2a4a7d"   # official-baseline-demo-report, section 1
 DEMO_REL = "visuals/playground-sparse-lattice-demo"
 CACHE_REL = "previews/playground-sparse-lattice-demo-cache"
 FIX = 169                                    # the demo poster's fixation (the view nearest the first edition's #179)
@@ -95,7 +95,7 @@ class Sources:
 
 def verify_freeze(run: Path) -> dict:
     if sha256(run / "freeze.json") != RUN_FREEZE_SHA256:
-        raise SystemExit(f"STOP {run / 'freeze.json'} is not the official Engineering-2 freeze")
+        raise SystemExit(f"STOP {run / 'freeze.json'} is not the frozen baseline run's freeze")
     fz = json.loads((run / "freeze.json").read_text())
     for f, h in fz["files"].items():
         if f in ("trajectory.json", "coverage.npz") and sha256(run / f) != h:
