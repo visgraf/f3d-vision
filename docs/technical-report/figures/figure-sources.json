@@ -1,138 +1,92 @@
 {
  "facts": {
   "fig2": {
-   "fixation": 179,
-   "fusion_matched": 36481,
-   "fusion_new": 24297,
+   "fixation": 169,
    "gaze_deg": [
-    129.98261849431736,
-    -9.344504903564603
+    126.12089620440997,
+    -10.842951406658003
    ],
-   "kind": "local",
-   "map_after": 8836458,
-   "match_lines": 8,
-   "new_cells": 67,
-   "points": 60778
+   "new_cells": 131
   },
-  "fig3": {
-   "50": {
-    "depth_pct": 14.73,
-    "seen_pct": 14.74
+  "lattices": {
+   "baseline": {
+    "footprint_area_over_4pi": 1.2376,
+    "gazes": 356,
+    "highlighted_ring_theta_deg": 48.0
    },
-   "200": {
-    "depth_pct": 55.55,
-    "seen_pct": 56.06
-   },
-   "450": {
-    "depth_pct": 95.96,
-    "seen_pct": 96.74
-   },
-   "542": {
-    "depth_pct": 98.28,
-    "seen_pct": 99.0
+   "pitch": {
+    "footprint_area_over_4pi": 1.7284,
+    "gazes": 496
    }
   },
-  "fig4": {
-   "end_deg": [
-    85.5,
-    -37.5
-   ],
-   "start_deg": [
-    0.0,
-    0.0
-   ]
-  },
-  "run": "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline",
-  "run_code": {
-   "branch": "engineering/greedy-playground-baseline",
-   "head": "b77b1d9cdb9760cc6030d5e9ce7be017329535fc",
-   "tracked_dirty": []
-  },
-  "run_freeze_sha256": "6bc9b190e4e15d8482865b3b98c0e8e95044912205a744b56591b48ca56e7bf9",
-  "text": {
-   "final_map_npz_bytes": 991139848,
-   "first_global": 69,
-   "fusion_seconds": {
-    "max": 2.95,
-    "max_at": 452,
-    "mean_first_100": 0.23,
-    "mean_last_92": 0.79
-   },
-   "phases": {
-    "1-200": {
-     "global": 4,
-     "local": 195
-    },
-    "201-450": {
-     "global": 123,
-     "local": 127
-    },
-    "451-542": {
-     "global": 92,
-     "local": 0
-    }
-   },
-   "points_per_fixation": {
-    "max": 65536,
-    "median": 65150.0,
-    "min": 18115
-   },
-   "reference_no_hit_cells": 3442,
-   "render_seconds_mean": 0.76,
-   "seen_pct_before_first_global": 19.6,
-   "seen_without_depth_pct": 0.724,
-   "tail_seen_gain_pct": {
-    "mean": 0.0246,
-    "min": 0.0148
-   },
-   "unseen_holes": {
-    "count": 184,
-    "max_sr": 0.00183
-   }
+  "seen_history_max_abs_difference": 4.440892098500626e-16,
+  "signature": "playground-2-signature.json",
+  "signature_source_run": "playground-sparse-lattice",
+  "text_values": {
+   "99 % SEEN at": "\\#347",
+   "Figure 2 gaze": "yaw $126.1\\degr$, pitch $-10.8\\degr$",
+   "SEEN / DEPTH after 200": "\\textsc{seen} \\pct{62.89}, \\textsc{depth} \\pct{62.25}",
+   "SEEN / DEPTH after 300": "\\textsc{seen} \\pct{89.29}, \\textsc{depth} \\pct{88.60}",
+   "SEEN / DEPTH after 356": "\\textsc{seen} \\pct{100.00}, \\textsc{depth} \\pct{99.26}",
+   "SEEN / DEPTH after 50": "\\textsc{seen} \\pct{16.59}, \\textsc{depth} \\pct{16.37}",
+   "decisions": "355 decisions",
+   "first global jump": "first global jump is \\#168",
+   "fixations": "356 fixations",
+   "gaze path in jumps": "4{,}186\\degr{} of 8{,}389\\degr{}",
+   "local / global": "315 / 40",
+   "mean SEEN gain, first phase": "\\pct{0.32}",
+   "mean SEEN gain, last phase": "\\pct{0.19}",
+   "median global saccade": "108\\degr",
+   "median local saccade": "13\\degr",
+   "phase 1-167": "166 & 0 & \\pct{53.17} & \\pct{52.56}",
+   "phase 168-300": "117 & 16 & \\pct{89.29} & \\pct{88.60}",
+   "phase 301-356": "32 & 24 & \\pct{100.00} & \\pct{99.26}",
+   "stop": "no valid unseen fixation",
+   "surfels": "16{,}943{,}073"
   }
  },
  "inputs": {
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-explorer-v0-demo-cache/eyes/fix-0179.npz": "8058c309a0b57eb1e87c05ad1df04e5a1eff5103592da49a3b12497f72aedbf5",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/coverage.npz": "37d3a2ede43bfec8e3768825edceacde9dd21df42921c5b410378f1305ca5d72",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/evaluation.json": "097e262383f0c1f50b3609a0861f7c40ef5f5c38320e930226326fdd69b549ee",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/evaluation.npz": "4db9ff9a1487dc5285b8cd1728c23063d2ba2e289bb776b175b481b9d7492775",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/fixations/fix-0179/calibration.json": "733e1bf32b6d2883cc4172d5c28ebc3535a17aec0623bad366b2b5fb58e9185c",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/fixations/fix-0179/points.npz": "672edb00011661d1c6545f31892e9e3bc0af43c1644132cf96c626b63d76093e",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/policy/state-0050.npz": "2d550c9dd1aa182c0dc9ee0b8f199a64bf7b490cc5f7a85628b53a56dc57f3b6",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/policy/state-0178.npz": "2bc56d13c589f3a4937e4d66ff8ccdf2b6bdf74ec1a488bd6da0d2a3b53fdeac",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/policy/state-0179.npz": "2e1e36abfb2ae34a8bcc42301cd63cfc8f7251f150b9031311d78ce8b34d5cf5",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/policy/state-0200.npz": "a1d6e2ca8ebec8c6c5ecb41243aa15ddb0c49705adc69cb95aaf1e02211aec8f",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/policy/state-0450.npz": "a37ea0d31c612c32254aae4cd03ee84f4983e5ab53bbc7aab2b12ba2093f50b4",
-  "/home/lvelho/rd/f3d-vision/previews/greedy-foveal-official-baseline/trajectory.json": "3422ed304078f668e2f4d2491448ff54a182fd4bb6dc67a616ddf91d81e33b68",
-  "/home/lvelho/rd/f3d-vision/visuals/greedy-foveal-explorer-v0-demo/demo-final.png": "9afa30dbfb7e14e53a76815d82e273bd0a38e53b75ad4886a4ca9cb764186d65",
-  "/home/lvelho/rd/f3d-vision/visuals/greedy-foveal-explorer-v0-demo/final-depth-panorama.png": "7fdcc41899220151367caa0ff13baefc9cda671628f43ed2237ed38b3557bb3e",
-  "/home/lvelho/rd/f3d-vision/visuals/greedy-foveal-explorer-v0-demo/final-instance-panorama.png": "f0aa39dedeb727f3ae5b2c8e828136732948066fad1d0569c8ccf692102a6363",
-  "/home/lvelho/rd/f3d-vision/visuals/greedy-foveal-explorer-v0-demo/final-rgb-panorama.png": "f9376638784ea2ac39900c9f4996f8d8d10942225510f8c4b0dd741ce198cb33",
-  "/home/lvelho/rd/f3d-vision/visuals/greedy-foveal-explorer-v0-demo/reference-depth-panorama.png": "752c2d947a1619143de00c2d98a19b7f73f9f3fd02d59fc1ee030682ff9b0b14",
-  "/home/lvelho/rd/f3d-vision/visuals/greedy-foveal-explorer-v0-demo/reference-instance-panorama.png": "b2faa742be8c09ee3685c28883d0db0395be504327e1154b49c8c6be8935f8bd",
-  "/home/lvelho/rd/f3d-vision/visuals/greedy-foveal-explorer-v0-demo/reference-rgb-panorama.png": "7c2e34265888c04ddc683b09bea3687284ab249b99ebe85af16c2a5cfb8e9860"
+  "/home/claude/f3d-vision/docs/technical-report/figures/fig6-reference-rgb.jpg": "82be125e47901b337489dc861a987b00e0694c5b3707b13c4bcbb1ab8df0326a",
+  "/home/claude/visgraf/foveal-playground/tests/known-answer/playground-2-signature.json": "ddc74a6d4eed432c0fcfe8fa6b366341792fe3740daf70a3bce1b6eb144e52da"
  },
+ "mode": "draft",
  "outputs": {
-  "fig2-coverage.png": "78b282b8f2a006d5d51f063d9599afa03f02384e6ee0ccbff707b11745a684c1",
-  "fig2-depth.png": "d4012621d6325b1624e1d6700ee51631b5662e484fe3289d6b37475a20bb0afc",
-  "fig2-pair.png": "dc8669441c63222c711a0f5368d888e5398ebe90dd13aadb78c76c7ab6df05da",
-  "fig2-patch3d.png": "e9095e2e09cfbec779c6a41fd9d6807d3b822c8d638a0916f0b5755b4ce77c71",
-  "fig3-coverage-0050.png": "8ac78b33b13954db599009418bf5b38788626408fc50ec585d2a83a320ac9b64",
-  "fig3-coverage-0200.png": "078f76cee6124b30e83a2a0a906153c25753951f9175c82e7373baab288485d1",
-  "fig3-coverage-0450.png": "5cf0ee3f199077e9a816c90c7d6568757c4aaa713f1c92368e518261f535531a",
-  "fig3-coverage-0542.png": "5cf13946aad7c9caa9d86fbe82eba13e7903c9bd6c3bd3934ec49187298b5006",
-  "fig4-global.jpg": "61700a4a9566203070050ee91a5937dbc7e1d881fc26634a92ac76c57360f065",
-  "fig4-local.jpg": "da1c331187296eeb09c4ebf6de61806b38263b2655f300845ab8db08ffd7081d",
-  "fig5-global.csv": "de1b90cfe39f74cf9e0878a9ba49ab4a400b3c6d3f5c28593894fdb0eb9b871b",
-  "fig5-growth.csv": "ffc1fcb39a7d4aeec1b556a1ef0c844e4422a03129543ab41ed1c3533a892170",
-  "fig6-evaluation.png": "03ed13ee2ad48ee44b132e3bf50c66cb014442acf14b2c8f52e06ae3fac1dc44",
-  "fig6-final-depth.png": "7fdcc41899220151367caa0ff13baefc9cda671628f43ed2237ed38b3557bb3e",
-  "fig6-final-instance.png": "f0aa39dedeb727f3ae5b2c8e828136732948066fad1d0569c8ccf692102a6363",
-  "fig6-final-rgb.jpg": "6c10d398e6e700f382a643333c665027c83e587a5f9339f81bb18c42fd4b5d54",
-  "fig6-map3d.jpg": "62e8d65b4961d2af303a5999237ad12b6da2049452d03d90e26c3b040313a9d9",
-  "fig6-reference-depth.png": "4731008496bdb88747a74f7a7541102afa9707abdafc79cc4325b2fe8384b12e",
-  "fig6-reference-instance.png": "38a3f5d3283b2ce8c5c9da8875568d61070725a7c5b508bcb8ecb79467122c7f",
-  "fig6-reference-rgb.jpg": "82be125e47901b337489dc861a987b00e0694c5b3707b13c4bcbb1ab8df0326a"
+  "fig2-coverage.png": "6d9a830b14f6a04a3f5a46a9d95b633b8cd19f83953a9fd61def73ca34efe6d1",
+  "fig2-depth.png": "dd0f259603f608e1ee62e3f6572458ed285ca67a22cc08067ec564e74c02a299",
+  "fig2-pair.png": "0fa2b13e9f7aa3e0a4707e880eb1f2053e458cce6eb6156833d77aa63b56a668",
+  "fig2-patch3d.png": "1747d4da70ff341d5e92dc07592eb95512251e0f11f603e6c31c1b96a1fc19ff",
+  "fig3-coverage-0050.png": "9da08b729b8aecaa512fc6613f2ffda3bd40a9e25a45806aa53415b441c02292",
+  "fig3-coverage-0200.png": "d08a515e2b9628d81ede7a3a90e92d27e97115129ae6c972ae37cc4f57682c5f",
+  "fig3-coverage-0300.png": "64721d876a555885babfd624749303505259cb966eda9ab939078efd1d834864",
+  "fig3-coverage-0356.png": "41cdf21ec530758a53e9e977b6504cc92ea2550cfdb80867a2c88e54877816ce",
+  "fig4-global.jpg": "ca4dc274b20474393e85b1f9a93426817c334f3aa5e47b42fb9d244b68e04246",
+  "fig4-local.jpg": "091581da0a0b54d35c1bc061888dffa824687e18dfeb30c2b42a112ec81d82a8",
+  "fig5-global-356.csv": "a9a914bfbeca1c3af63ce226592461dbc22af6453ff7e423c644e4e1bb12b565",
+  "fig5-growth-356.csv": "282686b0481fe82906cb5489e3d80ac024b94906e4158f9fa7906631c9b42823",
+  "fig6-evaluation.png": "b721991f92ef4d7962ead36027a52070e2a89642562d4df8fdfafebcedc2f377",
+  "fig6-final-depth.png": "71c2fabcf7beb723b9062c44e62795212706b12c036de92a0b9d018459576420",
+  "fig6-final-instance.png": "ddb95150c9ec8210790031141bf81a1de6ffa235d79294f8a6a6542de2024a75",
+  "fig6-final-rgb.jpg": "61f95d64ddfb0831603fd57038aaabf68c174734a077e1b1d861be81e3c9bbf5",
+  "fig6-map3d.jpg": "22a5b988223f3694091a886f2d23d4c6b660a15f2839b40610edbcaaa087f718",
+  "lattice-baseline.png": "72e868910e4ad6bae6d2892498638b0ec2745dd7b95e32787471f0bce012b83c",
+  "lattice-pitch.png": "d56ea3eb50e1c42044bff0f6710e31fe2e4e2571961b6461f0fadf6f4b61ce69",
+  "report-facts.tex": "ed06fac9b49eaac06dc64485e816c1ce53e93b83a8ad1d27077f3b2d94b02487"
  },
- "schema": "active-foveal-report-figures"
+ "pending": [
+  "fig2-pair.png",
+  "fig2-depth.png",
+  "fig2-patch3d.png",
+  "fig6-final-rgb.jpg",
+  "fig6-final-depth.png",
+  "fig6-final-instance.png",
+  "fig6-map3d.jpg",
+  "fig6-evaluation.png",
+  "fig3-coverage-0050.png (DEPTH)",
+  "fig3-coverage-0200.png (DEPTH)",
+  "fig3-coverage-0300.png (DEPTH)",
+  "fig3-coverage-0356.png (DEPTH)",
+  "fig2-coverage.png (DEPTH)",
+  "fig4-*.jpg (backdrop)"
+ ],
+ "schema": "active-foveal-report-figures-2"
 }

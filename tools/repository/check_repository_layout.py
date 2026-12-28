@@ -89,7 +89,8 @@ the docs/presentation/ stage directory with its README and PDF (required). Playg
 its contract (required) and report (allowed). Engineering-2 (promoting the sparse covering lattice to the official
 baseline) declares its contract (required) and report (allowed). Playground-3 (the 2-degree cap lattice) declares
 its contract (required) and report (allowed). The official baseline's demo declares its contract (required) and
-report (allowed) in docs/presentation/.
+report (allowed) in docs/presentation/. The technical report's second edition declares its contract (required) and
+report (allowed) in docs/presentation/, and its figure files.
 
 Governance-1 (docs/process/governance-1-contract.md) splits the working agreement into the kernel (CLAUDE.md), the
 shell (docs/process/shell.md) and the state (docs/chat-handoff.md). It adds the docs/process/ and tools/process/
@@ -238,8 +239,9 @@ ENG1_REQUIRED |= {README_HISTORY}
 TECH_REPORT_REQUIRED = {f"docs/technical-report/{n}" for n in ("active-foveal-3d-vision.tex", "README.md")}
 TECH_REPORT_FIGURES = {f"docs/technical-report/figures/{n}" for n in (
     "fig2-pair.png", "fig2-depth.png", "fig2-patch3d.png", "fig2-coverage.png", "fig3-coverage-0050.png",
-    "fig3-coverage-0200.png", "fig3-coverage-0450.png", "fig3-coverage-0542.png", "fig4-local.jpg", "fig4-global.jpg",
-    "fig5-growth.csv", "fig5-global.csv", "fig6-final-rgb.jpg", "fig6-final-depth.png", "fig6-final-instance.png",
+    "fig3-coverage-0200.png", "fig3-coverage-0300.png", "fig3-coverage-0356.png", "fig4-local.jpg", "fig4-global.jpg",
+    "fig5-growth.csv", "fig5-global.csv", "fig5-growth-356.csv", "fig5-global-356.csv", "lattice-pitch.png",
+    "lattice-baseline.png", "report-facts.tex", "fig6-final-rgb.jpg", "fig6-final-depth.png", "fig6-final-instance.png",
     "fig6-reference-rgb.jpg", "fig6-reference-depth.png", "fig6-reference-instance.png", "fig6-map3d.jpg",
     "fig6-evaluation.png", "figure-sources.json")}
 TECH_REPORT_ALLOWED = TECH_REPORT_REQUIRED | TECH_REPORT_FIGURES | {
@@ -258,6 +260,8 @@ PLAYGROUND1_ALLOWED |= ENG2_REQUIRED | {"docs/engineering/sparse-lattice-baselin
 PLAYGROUND1_ALLOWED |= PLAYGROUND2_REQUIRED | {"docs/playground/sparse-lattice-report.md"}
 DEMO2_REQUIRED = {"docs/presentation/official-baseline-demo-contract.md"}
 PLAYGROUND1_ALLOWED |= DEMO2_REQUIRED | {"docs/presentation/official-baseline-demo-report.md"}
+TECH_REPORT2_REQUIRED = {"docs/presentation/tech-report-2-contract.md"}
+PLAYGROUND1_ALLOWED |= TECH_REPORT2_REQUIRED | {"docs/presentation/tech-report-2-report.md"}
 ENG1_ALLOWED = ENG1_REQUIRED | ENG1_TOOLS | {"docs/engineering/greedy-foveal-playground-baseline-report.md",
                                              "docs/architecture/greedy-foveal-playground.md"}
 GOV1_SOURCE = "4fda984ddb3bcb3974341a495749be1f8cc1e46a"   # main before Governance-1
@@ -562,6 +566,8 @@ def main() -> int:
     check("the Engineering-2 sparse-lattice baseline contract is tracked", not missing_eng2, str(missing_eng2))
     missing_demo2 = sorted(DEMO2_REQUIRED - set(index))
     check("the official baseline demo contract is tracked", not missing_demo2, str(missing_demo2))
+    missing_tr2 = sorted(TECH_REPORT2_REQUIRED - set(index))
+    check("the technical report's second-edition contract is tracked", not missing_tr2, str(missing_tr2))
     missing_pg3 = sorted(PLAYGROUND3_REQUIRED - set(index))
     check("the Playground-3 2-degree cap contract is tracked", not missing_pg3, str(missing_pg3))
     missing_gov1 = sorted(GOV1_REQUIRED - set(index))

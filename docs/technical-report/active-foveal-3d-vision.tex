@@ -1,4 +1,5 @@
-% Active Foveal 3-D Vision -- technical report (ACCEPTED, October 2026).
+% Active Foveal 3-D Vision -- technical report, second edition (December 2026).  Status: see README.md.
+% The accepted first edition is at tag active-foveal-3d-vision-tech-report.
 % Build: see README.md in this directory (pdflatex -> bibtex -> pdflatex x2; no experiment is required).
 \documentclass[11pt,a4paper]{article}
 
@@ -25,7 +26,7 @@
 \usepackage[hidelinks]{hyperref}
 \hypersetup{colorlinks=true,linkcolor=black!70!blue,citecolor=black!70!blue,urlcolor=black!70!blue,
   pdftitle={Active Foveal 3-D Vision},pdfauthor={Luiz Velho},
-  pdfsubject={Technical report (accepted, October 2026)},
+  pdfsubject={Technical report, second edition (December 2026)},
   pdfkeywords={active vision, foveal vision, stereo, 3-D reconstruction, saccades}}
 
 % ---------------------------------------------------------------- Visual Language 1 colours (Okabe-Ito based)
@@ -51,6 +52,10 @@
 \newcommand{\Hz}{\ensuremath{\mathrm{H}_0}}
 \newcommand{\pct}[1]{#1\,\%}
 \newcommand{\degr}{\ensuremath{^\circ}}
+\definecolor{wine}{RGB}{136,34,85}
+\newcommand{\pendingvalue}{\ifmmode\text{\colorbox{wine!15}{\sffamily\scriptsize\color{wine}pending}}\else
+  \colorbox{wine!15}{\sffamily\scriptsize\color{wine}pending}\fi}
+\input{figures/report-facts}% run-derived numbers, written by make_figures.py
 \newcommand{\depthbar}[1]{% #1 = width
   \begin{tikzpicture}[font=\sffamily\scriptsize]
     \shade[shading=depthramp] (0,0) rectangle (#1,0.18);
@@ -66,7 +71,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\sffamily Active Foveal 3-D Vision}
-\fancyhead[R]{\small\sffamily Technical report}
+\fancyhead[R]{\small\sffamily Technical report, second edition}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -83,8 +88,11 @@
   {\footnotesize Developed in collaboration with\\
   ChatGPT --- GPT-5.6 Sol, OpenAI\\
   Claude Code --- Claude Opus 5.5, Anthropic}\\[9pt]
-  October 2026\\[5pt]
+  October 2026; second edition December 2026\\[5pt]
   {\footnotesize\sffamily\bfseries TECHNICAL REPORT}
+  \ifdefined\reportdraft\\[5pt]
+  {\footnotesize\sffamily\color{wine}\textbf{DRAFT.} Images stamped PENDING and values marked \pendingvalue{} await the
+  workstation figure step.}\fi
 \end{center}
 \vspace{4pt}
 
@@ -98,14 +106,17 @@ built around one loop---fixate, reconstruct everything the fovea can measure, up
 reproducible implementation of it, the Greedy Foveal Explorer. Each fixation measures a 12\degr{} binocular foveal
 core. Correspondence is supplied by a PERFECT / ORACLE service derived from the renderer, and metric points come from
 spherical epipolar triangulation into a fixed head frame. A persistent surfel map accumulates the geometry, and a
-1\degr{} cyclopean sphere records which directions have been seen. Gaze selection uses only that sphere and the current
-fixation's evidence, not the accumulated map. In a static synthetic Blender Classroom, the explorer stopped itself
-after 542 fixations (322 local and 219 global saccades), with \pct{99.00} of the sphere seen and \pct{98.28} with
-reconstructed depth. Its 16{,}517{,}811-surfel map reconstructs \pct{98.32} of the first-hit reference solid angle
-within 12\,mm; the reference was opened only after the run was frozen. An official reproduction is bitwise identical
-to the frozen baseline in every control-path product. We present the system as a controlled proof of concept and as
-an experimental playground, in which individual components can be replaced one at a time and compared against this
-baseline.
+1\degr{} cyclopean sphere records which directions have been seen. Gaze moves on a fixed lattice of 356 views whose
+footprints cover the sphere; the choice among them uses only the coverage sphere and the current fixation's evidence,
+not the accumulated map. In a static synthetic Blender Classroom, the explorer stopped itself after 356 fixations (315
+local and 40 global saccades), with the whole sphere seen and \pct{99.26} of it with reconstructed depth. Its
+16{,}943{,}073-surfel map reconstructs \pct{98.82} of the first-hit reference solid angle within 12\,mm; the reference
+was opened only after the run was frozen. An official reproduction is bitwise identical to the frozen baseline in every
+control-path product. This second edition replaces the first edition's baseline, which took 542 fixations to see
+\pct{99} of the sphere: three experiments, each changing only where gaze may land, removed its unseen holes and its long
+tail of single jumps. We present the system as a controlled proof of concept and as an experimental playground, now
+also available as a small standalone repository, in which individual components can be replaced one at a time and
+compared against this baseline.
 \end{abstract}
 
 % ================================================================ 1
@@ -135,7 +146,8 @@ like a wide-field sensor, even though at no single moment does it see more than 
 
 We built the smallest architecture we could find that makes this concrete. A fixed binocular head sits in a static
 scene. At each step it fixates, reconstructs everything the fovea can match into metric 3-D, adds the result to one
-persistent map and to a coarse record of where it has looked, and chooses its next gaze with a simple greedy rule.
+persistent map and to a coarse record of where it has looked, and chooses its next gaze, from a fixed set of views, with
+a simple greedy rule.
 Stereo correspondence is supplied by a PERFECT / ORACLE service derived from the renderer. This assumption is
 deliberate: it separates the questions of \emph{exploration} and \emph{accumulation}, which this report addresses, from
 the question of \emph{natural stereo matching}, which it does not.
@@ -145,14 +157,22 @@ the question of \emph{natural stereo matching}, which it does not.
   \item a clean active-foveal architecture with explicit persistent state and separable services
         (Sections~\ref{sec:playground}--\ref{sec:policy});
   \item a demonstration that, in a controlled synthetic setting, a very simple greedy gaze policy suffices to observe
-        \pct{99} of the sphere and to reconstruct nearly the whole first-hit 360\degr{} scene metrically
+        the whole sphere and to reconstruct nearly the whole first-hit 360\degr{} scene metrically
         (Sections~\ref{sec:classroom}--\ref{sec:results});
   \item a reproducible computational baseline---official code, frozen run, bitwise reproduction and a truth firewall
         between control and evaluation---organized as a playground in which one component at a time can be replaced
-        and measured (Sections~\ref{sec:software} and~\ref{sec:extension}).
+        and measured (Sections~\ref{sec:software} and~\ref{sec:extension});
+  \item a first use of that playground: three experiments on where gaze may land, one of which became the present
+        baseline (Section~\ref{sec:experiments}).
 \end{enumerate}
 We do not claim optimal gaze control, natural stereo, natural segmentation, or generalization beyond the scene studied
 here.
+
+\paragraph{What changed since the first edition.} The first edition (October 2026) documented the first official
+baseline, here called \emph{v0}: 542 fixations, \pct{99.00} of the sphere seen, \pct{98.32} of the first-hit reference
+within 12\,mm. The sensor, the geometry, the fusion and the evaluation are unchanged. The gaze policy is new
+(Section~\ref{sec:policy}), and so are the results (Section~\ref{sec:results}), the experiments that led to it
+(Section~\ref{sec:experiments}) and the standalone playground (Section~\ref{sec:standalone}). v0 is kept as a comparison.
 
 \paragraph{How claims are labelled.} Numbers in this report are of four kinds. \truth{MEASURED} values come from an
 identified run; unless stated otherwise, the official reproduction of Section~\ref{sec:equivalence}.
@@ -165,8 +185,8 @@ correspondence, and for visualization.
 Sections~\ref{sec:playground}--\ref{sec:policy} describe the architecture: the loop and its state, the geometry, a
 single fixation, the persistent map, the coverage memory and the gaze policy. Section~\ref{sec:software} covers the
 implementation and its reproducibility. Sections~\ref{sec:classroom} and~\ref{sec:results} present the Classroom
-experiment and its results, Section~\ref{sec:discussion} discusses them, Section~\ref{sec:extension} lays out the
-playground, and Sections~\ref{sec:limitations} and~\ref{sec:conclusion} close.
+experiment and its results, Section~\ref{sec:experiments} the experiments behind the gaze lattice,
+Section~\ref{sec:discussion} discusses them, Section~\ref{sec:extension} lays out the playground, and Sections~\ref{sec:limitations} and~\ref{sec:conclusion} close.
 
 % ================================================================ 2
 \section{Background and design motivation}\label{sec:background}
@@ -209,12 +229,14 @@ UPDATE GLOBAL \Hz{} MAP + CYCLOPEAN COVERAGE $\;\rightarrow\;$ LOCAL OR GLOBAL S
 \end{center}
 Each fixation is self-contained. The observer points both eyes at a gaze direction, measures every foveal pixel it can
 match between the two eyes, and expresses the result in a fixed head frame \Hz{}. It fuses the result into one global
-map and records the observed directions on a coarse sphere. A simple rule then chooses the next gaze: a short step to a
-neighbouring view when the fovea's own measurement shows surface continuing in an unexplored direction, or a jump to
-the middle of the largest unexplored region otherwise. The loop stops when \pct{99} of the sphere has been seen.
+map and records the observed directions on a coarse sphere. A simple rule then chooses the next gaze from a fixed lattice
+of views: a short step to a neighbouring view when the fovea's own measurement shows surface continuing in an unexplored
+direction, or a jump to the view that would show the most unexplored area otherwise. The loop stops when no view would
+show anything new, which on this lattice means that the whole sphere has been seen.
 
 \paragraph{Persistent state.} Only four things persist from one fixation to the next (Table~\ref{tab:state}). Nothing
-object-centric is needed: there are no object hypotheses, no object list, no per-object maps and no scheduler.
+object-centric is needed: there are no object hypotheses, no object list, no per-object maps and no scheduler. The gaze
+lattice (Section~\ref{sec:policy}) is a constant, computed before the run; it is not state.
 
 \begin{table}[h]
 \centering\small
@@ -267,8 +289,8 @@ reconstructed 3-D map itself (Section~\ref{sec:discussion})?
   (memblock) {};
 \end{scope}
 \node[font=\sffamily\small\bfseries, text=oiblue!55!black, anchor=south] at (memblock.north) {UPDATE MEMORY};
-\node[stage=oiverm] (sac) at (4.45,-3.25) {\textbf{SACCADE}\\[2pt]\footnotesize LOCAL neighbour or GLOBAL jump
-  $\rightarrow$ next gaze $g'$};
+\node[stage=oiverm, text width=5.4cm] (sac) at (4.45,-3.25) {\textbf{SACCADE}\\[2pt]\footnotesize LOCAL neighbour or GLOBAL jump\\
+  on the gaze lattice $\rightarrow$ next gaze $g'$};
 \draw[flow] (fix) -- node[above, lab]{L / R\\images} (rec);
 \draw[flow] ($(rec.east)+(0,0.25)$) to[out=0, in=180] node[above, lab, pos=0.7, inner sep=2pt]{fuse} (M.west);
 \draw[flow] ($(rec.east)+(0,-0.15)$) to[out=0, in=180] node[below, lab, pos=0.45, inner sep=2pt]{point\\directions} (S.west);
@@ -322,7 +344,8 @@ integer centres, and rows run top-down.
 
 \paragraph{Current tangent frame.} For the current gaze, the tangent frame has $z = \mathbf{d}(g)$, $x$ = the head $+X$
 axis projected orthogonally to $z$ and normalized, and $y = z \times x$ (image down). The 12\degr{} footprint of a
-fixation and the eight local saccade candidates are defined in this frame.
+fixation is a square in this frame, so one pair of its sides always follows the eye baseline. The gaze lattice of
+Section~\ref{sec:policy} is built on that fact.
 
 \paragraph{Cyclopean sphere.} The coverage memory lives on the sphere of directions seen from the \Hz{} origin, the
 cyclopean point between the eyes. It is an equirectangular grid of 1\degr{} cells: 180 rows by 360 columns, row 0 at the
@@ -332,7 +355,8 @@ always intersected with the cyclopean footprint.
 
 \paragraph{Epipolar coordinates.} For a head-frame direction $\mathbf{d}$, $\vartheta$ is the angle from $+X$ (the
 baseline), and $\varphi = \operatorname{atan2}(d_y, -d_z)$ is the rotation about $X$. Rays from the two eyes that see
-the same point share $\varphi$, and their parallax is $\vartheta_R - \vartheta_L > 0$.
+the same point share $\varphi$, and their parallax is $\vartheta_R - \vartheta_L > 0$. The gaze lattice uses the same
+coordinates, about the \Hz{} origin.
 
 \begin{table}[h]
 \centering\small
@@ -379,9 +403,11 @@ rendering & Blender Cycles (OPTIX), 64 samples per pixel, box filter, no denoisi
 render passes & Combined (RGB), Position, Object Index \\
 coverage grid & 1\degr{} cyclopean cells, $180\times360$ \\
 fusion & 12-mm association radius, 12-mm hash cells \\
-local saccade & 8 tangent-frame neighbours; 7.2\degr{} axial step ($\approx$10.1\degr{} diagonal) \\
-eligibility & \textsc{edge\_support} $\ge 0.25$, \textsc{unseen\_gain} $\ge 0.25$, $\ge 2\degr$ from visited gazes \\
-stop & \textsc{seen} $\ge \pct{99}$ of $4\pi$; safety cap 600 fixations \\
+gaze lattice & 356 gazes on 17 rings about the eye baseline, $\vartheta = 6\degr, 16.5\degr, \ldots, 174\degr$ \\
+local saccade & to an unvisited lattice gaze within 16\degr{} of the current gaze \\
+eligibility & \textsc{edge\_support} $\ge 0.25$ and \textsc{unseen\_gain} $> 0$ \\
+visited & a lattice gaze with a fixation within 0.5\degr{} \\
+stop & no unvisited lattice gaze has \textsc{unseen\_gain} $> 0$; safety cap 600 fixations \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -419,12 +445,13 @@ direction. There, however, the parallax is small and the range is poorly conditi
 
 \paragraph{The metric patch.} The valid triangulated points form the fixation's local metric patch in \Hz{}. Each point
 carries its left-eye RGB (display only) and the oracle Object Index of its pixel (visualization only). MEASURED over
-the official run, a fixation yields a median of 65{,}150 points (minimum 18{,}115, maximum 65{,}536 = the whole core).
+the official run, a fixation yields a median of \PtsMedian{} points (minimum \PtsMin{}, maximum \PtsMax{}; the whole
+core is 65{,}536).
 As a diagnostic, each point is also compared with the renderer's left Position. This error is recorded, never used.
 The patch is then fused into $M$ (Section~\ref{sec:map}), and its directions update the coverage memory $S$
 (Section~\ref{sec:coverage}).
 
-Figure~\ref{fig:fixation} follows one fixation, \#179, through this pipeline.
+Figure~\ref{fig:fixation} follows one fixation, \#169, through this pipeline.
 
 \begin{figure}[t]
 \centering
@@ -443,21 +470,21 @@ Figure~\ref{fig:fixation} follows one fixation, \#179, through this pipeline.
 \node[anchor=north west, inner sep=0] (patch) at (0,-6.05) {\includegraphics[width=6.3cm]{figures/fig2-patch3d.png}};
 \node[lab] at (patch.north west) {(c) LOCAL METRIC PATCH IN \Hz{}};
 \node[anchor=north west, inner sep=0] (cov) at (8.15,-5.75) {\includegraphics[width=7.55cm]{figures/fig2-coverage.png}};
-\node[lab] at (cov.north west) {(d) COVERAGE MEMORY $S$ AFTER \#179};
+\node[lab] at (cov.north west) {(d) COVERAGE MEMORY $S$ AFTER \#169};
 \draw[flow] ($(pair.south west)+(2.4,-0.08)$) -- node[note, right, align=left]{same points, in \Hz{}} ($(patch.north west)+(2.4,0.42)$);
 \draw[flow] ($(patch.east)+(0.1,0)$) -- node[note, above, text width=1.45cm]{fuse into $M$} node[note, below, text width=1.45cm]{update $S$} ($(patch.east)+(1.7,0)$);
 \end{tikzpicture}
-\caption{\textbf{One fixation (\#179, gaze yaw $130.0\degr$, pitch $-9.3\degr$).}
-(a) The binocular foveal pair ($256\times256$ px each; 64-spp render, display RGB), with eight corresponding pixels,
+\caption{\textbf{One fixation (\#169, gaze yaw $126.1\degr$, pitch $-10.8\degr$).}
+(a) The binocular foveal pair ($256\times256$ px each; 64-spp render, display RGB), with a few corresponding pixels,
 one per epipolar row. Corresponding points share a row, and their horizontal offset is the disparity. These are
 \truth{ORACLE} correspondences, shown by reprojecting the triangulated points (\truth{DERIVED}).
 (b) Range from the left eye on the left foveal grid (\truth{DERIVED}); 0.5--5.5\,m scale.
-(c) The fixation's 60{,}778 metric points in \Hz{}, seen obliquely, with the head (crosshair), the gaze ray (dashed)
+(c) The fixation's \FxPoints{} metric points in \Hz{}, seen obliquely, with the head (crosshair), the gaze ray (dashed)
 and the 12\degr{} core (grey lines) (\truth{DERIVED}).
 (d) The cyclopean coverage after this fixation (\truth{CONTROLLER-TIME}): \textsc{depth} dark blue, \textsc{seen}
 light blue, \textsc{unseen} stippled grey. Green marks the cells this fixation added; the black outline is its
-12\degr{} footprint. The fusion matched 36{,}481 points to existing surfels and created 24{,}297 new ones; the map grew
-to 8{,}836{,}458 surfels (MEASURED).}
+12\degr{} footprint. The fusion matched \FxMatched{} points to existing surfels and created \FxNew{} new ones; the map
+grew to \FxMapAfter{} surfels (MEASURED).}
 \label{fig:fixation}
 \end{figure}
 
@@ -489,10 +516,10 @@ Support counts and first-fixation provenance make it possible to trace when and 
 measured.
 
 \paragraph{Storage, honestly.} The map is deliberately unoptimized. MEASURED for the official run: the final map holds
-16{,}517{,}811 surfels and its archive is about 1\,GB (991\,MB); the complete run directory, including every
-fixation's point patch, is 2.2\,GB. Fusion is the largest host-side cost, 257.8\,s of the 733\,s wall time. It grows
-with the map, from a mean of 0.23\,s per fixation over the first 100 fixations to 0.79\,s over the last 92, with a
-maximum of 2.95\,s. Compact representations are an obvious playground experiment (Section~\ref{sec:extension}).
+16{,}943{,}073 surfels and its archive takes \MapMB{}\,MB; the complete run directory, including every fixation's point
+patch, is 2.0\,GB. Fusion is the largest host-side cost, 103.4\,s of the 413\,s wall time. Its cost per fixation goes
+from a mean of \FusFirst{}\,s over the first 100 fixations to \FusLast{}\,s over the last 100, with a maximum of
+\FusMax{}\,s. Compact representations are an obvious playground experiment (Section~\ref{sec:extension}).
 
 % ================================================================ 7
 \section{Cyclopean coverage memory}\label{sec:coverage}
@@ -528,11 +555,11 @@ fractions of $4\pi$.
 \emph{observation}: the fovea was pointed there. \textsc{depth} records \emph{measurement}: the fixation produced
 metric points in that direction. The map $M$ holds the \emph{reconstructed geometry} itself. Coverage is updated from
 the current fixation's points; it never queries the map. A \textsc{seen} cell without depth is a direction that was
-looked at but returned no measurement, for instance a window with nothing behind it.
+looked at but returned no measurement, for instance a window with nothing behind it. In the official run, 428 cells end
+in that state.
 
-\paragraph{Seams and poles.} Longitude wraps around, so column indices are taken modulo 360. When unexplored regions
-are labelled (Section~\ref{sec:policy}), the polar rows are linked across the pole. The footprint is computed from
-direction dot products and has no seam at all.
+\paragraph{Seams and poles.} Longitude wraps around, so column indices are taken modulo 360. The footprint is computed
+from direction dot products and has no seam at all.
 
 Figure~\ref{fig:coverage} shows the coverage memory at four stages of the run.
 
@@ -540,19 +567,19 @@ Figure~\ref{fig:coverage} shows the coverage memory at four stages of the run.
 \centering
 \begin{subfigure}[t]{0.49\linewidth}\centering
   \includegraphics[width=\linewidth]{figures/fig3-coverage-0050.png}
-  \caption{after \#50: \textsc{seen} \pct{14.74}, \textsc{depth} \pct{14.73}}
+  \caption{after \#50: \textsc{seen} \pct{16.59}, \textsc{depth} \pct{16.37}}
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.49\linewidth}\centering
   \includegraphics[width=\linewidth]{figures/fig3-coverage-0200.png}
-  \caption{after \#200: \textsc{seen} \pct{56.06}, \textsc{depth} \pct{55.55}}
+  \caption{after \#200: \textsc{seen} \pct{62.89}, \textsc{depth} \pct{62.25}}
 \end{subfigure}\\[4pt]
 \begin{subfigure}[t]{0.49\linewidth}\centering
-  \includegraphics[width=\linewidth]{figures/fig3-coverage-0450.png}
-  \caption{after \#450: \textsc{seen} \pct{96.74}, \textsc{depth} \pct{95.96}}
+  \includegraphics[width=\linewidth]{figures/fig3-coverage-0300.png}
+  \caption{after \#300: \textsc{seen} \pct{89.29}, \textsc{depth} \pct{88.60}}
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.49\linewidth}\centering
-  \includegraphics[width=\linewidth]{figures/fig3-coverage-0542.png}
-  \caption{final, after \#542: \textsc{seen} \pct{99.00}, \textsc{depth} \pct{98.28}}
+  \includegraphics[width=\linewidth]{figures/fig3-coverage-0356.png}
+  \caption{final, after \#356: \textsc{seen} \pct{100.00}, \textsc{depth} \pct{99.26}}
 \end{subfigure}
 \vspace{2pt}
 \begin{tikzpicture}[font=\sffamily\scriptsize]
@@ -562,9 +589,9 @@ Figure~\ref{fig:coverage} shows the coverage memory at four stages of the run.
 \end{tikzpicture}
 \caption{\textbf{Cyclopean coverage memory at four stages} (\truth{CONTROLLER-TIME}; the state the policy actually
 used). Equirectangular, yaw $-180\degr \rightarrow +180\degr$ from left to right, pitch $+90\degr$ at the top. Percentages
-are fractions of $4\pi$ (MEASURED, official run). The early walk covers contiguous regions. By \#450 only scattered
-small holes remain, and the final state leaves \pct{1.0} \textsc{unseen} in 184 small holes plus \pct{0.72}
-\textsc{seen} without depth (mostly the windows).}
+are fractions of $4\pi$ (MEASURED, official run). The walks cover contiguous regions and leave gaps between them, which
+the later fixations close one lattice view at a time. The final state has 0 \textsc{unseen} cells; the remaining
+\pct{0.74} is \textsc{seen} without depth.}
 \label{fig:coverage}
 \end{figure}
 
@@ -573,55 +600,95 @@ small holes remain, and the final state leaves \pct{1.0} \textsc{unseen} in 184 
 
 The decision after each fixation is a pure, deterministic function of four inputs: the coverage $S$, the current
 fixation's valid-geometry mask, the current gaze $g$ and the visited directions $V$. The map $M$ is \emph{not} among
-them.
+them. The decision picks one view from a fixed set.
 
-\paragraph{LOCAL saccades.} Eight candidates surround the current gaze in its tangent frame: E, W, N, S, NE, NW, SE and
-SW. With tangent axes $x, y, z$ and $a, b \in \{-1, 0, 1\}$, a candidate direction is
-$\mathbf{d} \propto z + \tan(7.2\degr)\,(a\,x + b\,y)$. Side neighbours are 7.2\degr{} away (0.6 of the core width);
-diagonal neighbours are about 10.1\degr{} away. Each candidate gets two scores:
+\paragraph{The gaze lattice.} Every gaze is one of 356 lattice gazes, computed once, before the run, from the shape of
+the footprint and the coverage grid alone. The lattice does not depend on the scene. Its construction follows from how
+the eyes are mounted. The $x$ axis of every image is the projected eye baseline, so a 12\degr{} footprint is a square
+aligned with circles about the \emph{baseline axis}, not with circles of constant pitch
+(Figure~\ref{fig:lattice}). The lattice therefore places its gazes on 17 rings about that axis, at
+$\vartheta = 6\degr, 16.5\degr, \ldots, 90\degr, \ldots, 174\degr$:
+\begin{equation}
+  \mathbf{d}(\vartheta,\varphi) = \bigl(\cos\vartheta,\; \sin\vartheta\sin\varphi,\; -\sin\vartheta\cos\varphi\bigr),
+  \qquad \varphi = j\cdot 360\degr/n_\vartheta,\quad j = 0,\ldots,n_\vartheta-1 .
+  \label{eq:lattice}
+\end{equation}
+Each ring has the fewest gazes $n_\vartheta$ whose footprints contain every 1\degr{} cell centre of the ring's band: 6 on
+the rings nearest the axis, 30 on the middle ones. Three properties are verified by a check that needs no rendering:
+\begin{itemize}
+  \item the 356 footprints contain the centres of all 64{,}800 coverage cells;
+  \item no gaze is redundant: each one covers at least one cell that no other gaze covers;
+  \item no gaze comes closer than 6\degr{} to the baseline axis, where stereo is poorly conditioned, and the first gaze
+        $(0\degr,0\degr)$ is on the lattice.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+  \node[anchor=north west, inner sep=0] (p) at (0,0) {\includegraphics[width=6.5cm]{figures/lattice-pitch.png}};
+  \node[anchor=north west, inner sep=0] (b) at (8.0,0) {\includegraphics[width=6.5cm]{figures/lattice-baseline.png}};
+  \node[anchor=south, font=\sffamily\scriptsize\bfseries, inner sep=3pt] at (p.north) {(a) RINGS OF CONSTANT PITCH: 496 gazes};
+  \node[anchor=south, font=\sffamily\scriptsize\bfseries, inner sep=3pt] at (b.north) {(b) RINGS ABOUT THE EYE BASELINE: 356 gazes};
+  \begin{scope}[shift={(0.6,-6.95)}]
+    \fill[oiblue] (0,0) circle (0.07); \node[anchor=west] at (0.12,0) {lattice gaze};
+    \fill[oiorange!16, draw=oiorange, line width=0.8pt] (2.3,-0.11) rectangle ++(0.24,0.22);
+    \node[anchor=west] at (2.6,0) {12\degr{} footprints of one ring};
+    \fill[oiverm] (6.7,-0.09) rectangle ++(0.18,0.18); \node[anchor=west] at (6.95,0) {baseline axis ($+X$)};
+    \draw[inkc, line width=0.7pt] (10.3,0) circle (0.1); \draw[inkc, line width=0.7pt] (10.1,0) -- (10.5,0)
+      (10.3,-0.2) -- (10.3,0.2);
+    \node[anchor=west] at (10.55,0) {first gaze (0\degr, 0\degr)};
+  \end{scope}
+\end{tikzpicture}
+\caption{\textbf{Two covering lattices of the same 12\degr{} footprint} (\truth{DERIVED} from the lattice construction; no
+run is involved). Each panel shows the hemisphere centred on yaw 52\degr{}, pitch 20\degr{}, as seen from the head. Both
+lattices cover every 1\degr{} cell. (a) On rings of constant pitch, the footprints meet the ring as diamonds near the
+baseline axis, so they must overlap heavily: their total area is 1.73 times the sphere. (b) On rings about the baseline
+axis, every footprint sits square on its ring, and the total area falls to 1.24 times the sphere. The baseline uses (b);
+(a) is the lattice of the first experiment in Section~\ref{sec:experiments}.}
+\label{fig:lattice}
+\end{figure}
+
+\paragraph{LOCAL saccades.} The candidates are the unvisited lattice gazes within 16\degr{} of the current gaze. Each
+gets two scores:
 \begin{itemize}
   \item \textsc{edge\_support}: the fraction of pixels with valid reconstructed geometry in the outer quarter (64\,px)
-        of the current $256\times256$ core on that side, or in the corner block for a diagonal. It asks whether the
-        fovea's own measurement shows surface continuing in that direction.
+        of the current $256\times256$ core, on the side that faces the candidate, or in the corner block when the
+        candidate lies diagonally. It asks whether the fovea's own measurement shows surface continuing in that
+        direction.
   \item \textsc{unseen\_gain}: the \textsc{unseen} solid-angle fraction of the candidate's 12\degr{} footprint. It asks
         whether going there would show anything new.
 \end{itemize}
-A candidate is eligible if \textsc{edge\_support} $\ge 0.25$, \textsc{unseen\_gain} $\ge 0.25$ and it lies at least
-2\degr{} from every visited gaze. Among eligible candidates, the one with the highest score
+A candidate is eligible if \textsc{edge\_support} $\ge 0.25$ and \textsc{unseen\_gain} $> 0$. Among eligible candidates,
+the one with the highest score
 \begin{equation}
   \text{score} = \textsc{edge\_support} \times \textsc{unseen\_gain}
   \label{eq:score}
 \end{equation}
-wins; ties go to the first candidate in the fixed order above. The local rule therefore follows measured surface into
-unexplored territory.
+wins; ties go to the lower lattice index. The local rule therefore follows measured surface into unexplored territory.
 
-\paragraph{GLOBAL saccades.} When no neighbour is eligible, the explorer jumps:
-\begin{enumerate}
-  \item It labels the 4-connected components of \textsc{unseen} cells, wrapping in longitude and linking across the
-        poles, and orders them by solid angle.
-  \item In the largest component, it targets the \emph{deepest} cell: the cell with the largest angular distance to
-        the nearest \textsc{seen} cell bordering unexplored territory, i.e.\ the middle of the hole.
-  \item It skips cells within 2\degr{} of a visited gaze, falling back to the next-deepest cell and then to the next
-        component.
-\end{enumerate}
+\paragraph{GLOBAL saccades.} When no neighbour is eligible, the explorer jumps to the unvisited lattice gaze with the
+largest \textsc{unseen\_gain}, wherever it is.
 
-\paragraph{Stopping.} After each fixation, the explorer stops if \textsc{seen} $\ge \pct{99}$ of $4\pi$ (the
-scientific stop), if the safety cap of 600 fixations is reached, or if no candidate remains. Otherwise it saccades.
+\paragraph{Stopping.} If no unvisited lattice gaze has any \textsc{unseen\_gain} left, there is nothing to jump to, and
+the run stops with the reason ``no valid unseen fixation''. Because the lattice covers every cell, this is the
+scientific stop: the whole sphere has been seen. A safety cap of 600 fixations guards against defects.
 
 \paragraph{What the policy does not use.} There is no object identity, no object scheduler, no semantic state and no
 learned component. The oracle Object Index never reaches the policy, and neither does the 3-D map. Because the
-decision is deterministic, every saved decision state can be replayed. In the official run, all 541 decisions were
+decision is deterministic, every saved decision state can be replayed. In the official run, all 355 decisions were
 re-decided identically (MEASURED, run checks).
 
 Figure~\ref{fig:trajectory} shows the complete gaze trajectory. Panel (a) shows the local walks, each starting where a
-global jump landed; panel (b) shows the 219 jumps themselves.
+global jump landed; panel (b) shows the 40 jumps themselves. The first global jump is \#168. A local saccade is short
+(median 13\degr), a global one long (median 108\degr): the 40 jumps account for half of the total gaze path,
+4{,}186\degr{} of 8{,}389\degr{} (\truth{DERIVED} from the gazes).
 
 \begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\sffamily\scriptsize]
   \node[anchor=north west, inner sep=0] (a) at (0,0) {\includegraphics[width=0.92\linewidth]{figures/fig4-local.jpg}};
   \node[anchor=south west, font=\sffamily\scriptsize\bfseries, inner sep=1pt] at (a.north west)
-    {(a) LOCAL WALKS: 322 local saccades; vermilion dots = landing points of global jumps};
+    {(a) LOCAL WALKS: 315 local saccades; vermilion dots = landing points of global jumps};
   \draw[black!35] (a.south west) rectangle (a.north east);
   \foreach \yaw in {-180,-90,0,90,180} {\pgfmathsetmacro{\fx}{(\yaw+180)/360}
     \node[anchor=north, inner sep=1.5pt, text=black!65] at ($(a.south west)!\fx!(a.south east)$) {$\yaw\degr$};}
@@ -630,7 +697,7 @@ global jump landed; panel (b) shows the 219 jumps themselves.
   \node[anchor=north west, inner sep=0] (b) at ($(a.south west)+(0,-0.95)$)
     {\includegraphics[width=0.92\linewidth]{figures/fig4-global.jpg}};
   \node[anchor=south west, font=\sffamily\scriptsize\bfseries, inner sep=1pt] at (b.north west)
-    {(b) GLOBAL JUMPS: 219 jumps to the deepest cell of the largest unexplored region};
+    {(b) GLOBAL JUMPS: 40 jumps to the lattice gaze with the most unseen area};
   \draw[black!35] (b.south west) rectangle (b.north east);
   \foreach \yaw in {-180,-90,0,90,180} {\pgfmathsetmacro{\fx}{(\yaw+180)/360}
     \node[anchor=north, inner sep=1.5pt, text=black!65] at ($(b.south west)!\fx!(b.south east)$) {$\yaw\degr$};}
@@ -646,22 +713,22 @@ global jump landed; panel (b) shows the 219 jumps themselves.
     \draw[inkc, line width=0.7pt] (9.35,0) circle (0.11); \draw[inkc, line width=0.7pt] (9.15,0) -- (9.55,0)
       (9.35,-0.2) -- (9.35,0.2);
     \node[anchor=west] at (9.6,0) {start (0\degr, 0\degr)};
-    \fill[inkc] (12.15,-0.08) rectangle ++(0.16,0.16); \node[anchor=west] at (12.38,0) {end, \#542};
+    \fill[inkc] (12.15,-0.08) rectangle ++(0.16,0.16); \node[anchor=west] at (12.38,0) {end, \#356};
   \end{scope}
 \end{tikzpicture}
-\caption{\textbf{The complete 542-fixation gaze trajectory over the 360\degr{} sphere} (\truth{CONTROLLER-TIME}; gazes
+\caption{\textbf{The complete gaze trajectory, 356 fixations over the 360\degr{} sphere} (\truth{CONTROLLER-TIME}; gazes
 and decisions from the official run). Equirectangular, yaw left to right, pitch up. The background is the final
-reconstructed RGB panorama, lightened (\truth{DERIVED}). (a) Local saccades (solid blue) form short walks that follow
-measured surface into unexplored territory. (b) Global jumps (dashed vermilion) carry the gaze to the middle of the
-largest remaining hole; late in the run, most of them land in small isolated holes. Grey dots in (b) are the other
-fixations.}
+reconstructed RGB panorama, lightened (\truth{DERIVED}). (a) Local saccades (solid blue) step between neighbouring
+lattice gazes and follow measured surface into unexplored territory. The rings about the eye baseline appear as curves
+that close around yaw $\pm90\degr$. (b) Global jumps (dashed vermilion) carry the gaze to the lattice view with the most
+unseen area. Grey dots in (b) are the other fixations.}
 \label{fig:trajectory}
 \end{figure}
 
 % ================================================================ 9
 \section{Software architecture and reproducibility}\label{sec:software}
 
-\paragraph{Code.} The official implementation is small: five source files plus an equivalence checker, in the
+\paragraph{Code.} The official implementation is small: five source files plus two checkers, in the
 repository directory \code{tools/greedy\_foveal/} (Table~\ref{tab:software}). The canonical technical description is the
 architecture document \code{docs/architecture/greedy-foveal-playground.md}.
 
@@ -674,12 +741,13 @@ architecture document \code{docs/architecture/greedy-foveal-playground.md}.
 file & runs in & role \\
 \midrule
 \code{explorer.py} & host Python & sphere grid and coverage; one fixation's correspondence and reconstruction; the
-  global map and fusion; the greedy policy \\
+  global map and fusion; the gaze lattice and the greedy policy \\
 \code{run.py} & host Python & the active loop (\code{explore}), freeze, post-hoc \code{evaluate}, \code{checks},
   \code{visualize} \\
 \code{render\_server.py} & Blender & persistent binocular observation service \\
 \code{visuals.py} & host Python & overview figure; display colours for the exported point clouds \\
 \code{demo.py} & host Python & offline presentation replay of the frozen run (video, poster, stills) \\
+\code{check\_lattice.py} & host Python & lattice checks and a coverage-only replay of the policy, without rendering \\
 \code{check\_equivalence.py} & host Python & source, run and self-test equivalence checks against the frozen
   baseline \\
 \bottomrule
@@ -709,7 +777,7 @@ reproduces the accepted fusion rule bitwise on a known-answer test.
 \paragraph{The truth firewall.} The evaluation reference is \emph{unavailable during control}. An audit hook records
 every file the host opens during \code{explore}, and the freeze record states that none of them belongs to the
 reference. Only after verifying the freeze does \code{evaluate} open the reference. MEASURED for the official run:
-3{,}813 files were opened during control, none of them under the reference.
+2{,}512 files were opened during control, none of them under the reference.
 
 \paragraph{Dependencies.} The explorer reuses accepted project modules without copying them. By role, these are:
 sensor geometry and spherical epipolar triangulation (\emph{core runtime}); the oracle correspondence, an EXR reader
@@ -720,21 +788,42 @@ reference image (the last two hash-checked). The architecture document gives the
 
 \subsection{Official baseline and bitwise reproduction}\label{sec:equivalence}
 
-The baseline was first run as a prototype and frozen: run, implementation and demo were each recorded by hash and
-version-control tag. It was then promoted into an official, tagged code baseline (tag
-\code{greedy-foveal-playground-baseline}). The promotion changed only documentation strings, and it was mechanically
-checked: each promoted file is identical to its frozen version once docstrings are removed. A clean run of the official
-code was then compared with the frozen run by an equivalence checker. Its rules were declared before the run:
-control-path products must be \emph{bitwise} equal, and only presentation RGB may differ. GPU path tracing is not
-bitwise reproducible from run to run, and RGB never enters gaze, association, coverage or stopping.
+The present baseline was first run as a playground experiment (Section~\ref{sec:experiments}) and frozen. It was then
+promoted into the official, tagged code baseline (tag \code{greedy-foveal-playground-baseline-2}). The promotion changed
+only documentation strings and comments, in one file, and this was checked mechanically. A clean run of the official code
+was then compared with the frozen run by an equivalence checker. Its rules were declared before the run: control-path
+products must be \emph{bitwise} equal, and only presentation RGB may differ. GPU path tracing is not bitwise
+reproducible from run to run, and RGB never enters gaze, association, coverage or stopping.
 
-The result (MEASURED): \textbf{23 of 23 strong-equivalence checks pass}. Every one of the 542 gazes, decisions and
-local-candidate scores; every per-fixation point patch and oracle label; every fusion count; all 541 decision states;
+The result (MEASURED): \textbf{23 of 23 strong-equivalence checks pass}. Every one of the 356 gazes, decisions and
+local-candidate scores; every per-fixation point patch and oracle label; every fusion count; all 355 decision states;
 the coverage history; the final map's positions, support counts and provenance; and the post-hoc evaluation are
-bitwise identical to the frozen run. The checker's own comparators were shown to fail on deliberately perturbed inputs
-(a one-ULP change in a coordinate, a flipped decision, a changed constant). A 75-fixation run compared against the
-full baseline fails it, as it should. For a baseline that is meant to be compared against, this is the property that
-matters: any later difference is caused by the component that was changed, not by drift in the baseline.
+bitwise identical to the frozen run. The checker can fail. Its comparators reject deliberately perturbed inputs (a
+one-ULP change in a coordinate, a flipped decision, a changed constant). A 75-fixation run fails the full comparison, and
+so does the comparison with the first edition's run, which agrees with the present one only at the first fixation. For a
+baseline that is meant to be compared against, this is the property that matters: any later difference is caused by the
+component that was changed, not by drift in the baseline. v0 had passed the same test against its own frozen run.
+
+\subsection{A standalone playground}\label{sec:standalone}
+
+The official code lives in a research repository, among the records of the work that led to it. For new projects, the
+baseline has been extracted into a small public repository,
+\href{https://github.com/visgraf/foveal-playground}{\nolinkurl{github.com/visgraf/foveal-playground}}. It holds the
+explorer and everything it imports, 22 Python modules in all; a script that downloads the scene and checks it; the
+architecture document, with the interface of every replaceable component; and a set of exercises.
+
+\paragraph{What is different.} The control path is meant to be the same, and most modules are byte-identical copies.
+Three things changed. The fixed head pose is a declared constant, where the research code reads a calibration file that
+exists only on the project's workstation. The post-hoc evaluation and the demo were left out, because they need the
+reference render; a run of the standalone playground therefore reports \textsc{seen} and \textsc{depth}, not
+reconstruction quality. And a run is compared not with the 2\,GB baseline run but with its \emph{signature}: a file of
+less than 0.5\,MB, under version control, that holds every gaze, the \textsc{seen} and \textsc{depth} histories, and the
+SHA-256 of every control-path product of every fixation.
+
+\paragraph{Confirmation.} On 2 November 2026, on the workstation that made the baseline, a 75-fixation smoke run and a
+full run of the standalone code both matched the signature bitwise, the full run over all 356 fixations and the final map
+(MEASURED). Whether the control path is also bitwise identical on other GPUs, drivers or Blender versions has not been
+measured.
 
 % ================================================================ 10
 \section{The Classroom proof of concept}\label{sec:classroom}
@@ -744,9 +833,9 @@ blackboard and ceiling fixtures. Everything is static. The head is fixed at the 
 Section~\ref{sec:geometry}. Observations are rendered at 64 samples per pixel. Correspondence is PERFECT / ORACLE
 (Section~\ref{sec:fixation}).
 
-\paragraph{The run.} The explorer starts looking straight ahead and runs until \textsc{seen} $\ge \pct{99}$ of $4\pi$.
-A safety cap of 600 fixations would have stopped it otherwise; the cap was not reached. Nothing in the run was tuned to
-this scene beyond the parameters of Table~\ref{tab:params}.
+\paragraph{The run.} The explorer starts looking straight ahead and runs until no lattice gaze would show anything new. A
+safety cap of 600 fixations would have stopped it otherwise; the cap was not reached. The lattice does not depend on the
+scene, and nothing in the run was tuned to this scene beyond the parameters of Table~\ref{tab:params}.
 
 \paragraph{Reference and metric.} The reconstruction is evaluated against an independent full-sphere reference: one
 $720\times360$ equirectangular render (0.5\degr{} cells) from the head origin. It records, for every direction, the
@@ -774,19 +863,19 @@ control-path value). Coverage percentages refer to the first-hit reference, not 
 \label{tab:results}
 \begin{tabular}{@{}l r@{}}
 \toprule
-final fixation & 542 \\
-stop reason & \textsc{seen} $\ge \pct{99}$ of $4\pi$ (cap 600 not reached) \\
-\textsc{seen} (observed fraction of the sphere) & \pct{99.00} \\
-\textsc{depth} (with reconstructed depth) & \pct{98.28} \\
-local / global saccades & 322 / 219 \\
-surfels in the final map & 16{,}517{,}811 \\
-first-hit reference cells within 12\,mm & \pct{98.52} \;(251{,}966 / 255{,}758) \\
-first-hit reference solid angle within 12\,mm & \textbf{\pct{98.32}} \\
-\quad authored objects only (Object Index $>0$) & \pct{98.25} \\
-distance to nearest surfel, covered cells & median 0.73\,mm, 90th percentile 2.24\,mm \\
-wall time & 733\,s \\
-\quad render / fusion / correspondence / geometry / policy & 413.5 / 257.8 / 18.2 / 12.6 / 3.3\,s \\
-post-hoc evaluation & 26.3\,s \\
+final fixation & 356 \\
+stop reason & no valid unseen fixation (cap 600 not reached) \\
+\textsc{seen} (observed fraction of the sphere) & \pct{100.00} \;(0 \textsc{unseen} cells) \\
+\textsc{depth} (with reconstructed depth) & \pct{99.26} \\
+local / global saccades & 315 / 40 \\
+surfels in the final map & 16{,}943{,}073 \\
+first-hit reference cells within 12\,mm & \pct{98.93} \;(253{,}023 / 255{,}758) \\
+first-hit reference solid angle within 12\,mm & \textbf{\pct{98.82}} \\
+\quad authored objects only (Object Index $>0$) & \pct{98.81} \\
+distance to nearest surfel, covered cells & median 0.71\,mm, 90th percentile 2.12\,mm \\
+wall time & 413\,s \\
+\quad render / fusion / correspond. / geometry / policy & 269.9 / 103.4 / 11.9 / 8.2 / 1.6\,s \\
+post-hoc evaluation & 26.8\,s \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -795,62 +884,67 @@ post-hoc evaluation & 26.3\,s \\
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  width=\linewidth, height=6.4cm, xmin=0, xmax=560, ymin=-4, ymax=104,
+  width=\linewidth, height=6.6cm, xmin=0, xmax=565, ymin=-4, ymax=106,
   xlabel={fixation number}, ylabel={fraction of the sphere ($\%$ of $4\pi$)},
   xtick={0,100,200,300,400,500}, ytick={0,20,40,60,80,100},
   axis lines=left, axis line style={black!55}, tick style={black!55},
   ymajorgrids, grid style={black!10},
   tick label style={font=\sffamily\footnotesize}, label style={font=\sffamily\small},
-  legend style={at={(0.015,0.985)}, anchor=north west, draw=none, fill=white, font=\sffamily\footnotesize,
+  legend style={at={(0.985,0.03)}, anchor=south east, draw=none, fill=white, font=\sffamily\footnotesize,
                 row sep=1pt}, legend cell align=left, clip=false]
-\addplot[oisky, line width=2.2pt] table[x=fixation, y=seen, col sep=comma]{figures/fig5-growth.csv};
+\addplot[black!45, line width=1.1pt, dash pattern=on 4pt off 2pt]
+  table[x=fixation, y=seen, col sep=comma]{figures/fig5-growth.csv};
+\addlegendentry{SEEN, first edition (v0)}
+\addplot[oisky, line width=2.2pt] table[x=fixation, y=seen, col sep=comma]{figures/fig5-growth-356.csv};
 \addlegendentry{SEEN}
-\addplot[depthblue, line width=0.9pt] table[x=fixation, y=depth, col sep=comma]{figures/fig5-growth.csv};
+\addplot[depthblue, line width=0.9pt] table[x=fixation, y=depth, col sep=comma]{figures/fig5-growth-356.csv};
 \addlegendentry{DEPTH}
 \addplot[only marks, mark=|, mark size=2.2pt, oiverm, mark options={line width=0.45pt}]
-  table[x=fixation, y expr=-2, col sep=comma]{figures/fig5-global.csv};
+  table[x=fixation, y expr=-2, col sep=comma]{figures/fig5-global-356.csv};
 \addlegendentry{global saccade}
-\foreach \k/\s in {200/56.06, 450/96.74, 542/99.00} {
+\foreach \k/\s in {167/53.17, 300/89.29, 356/100} {
   \edef\temp{\noexpand\draw[black!45, line width=0.5pt] (axis cs:\k,0) -- (axis cs:\k,\s);}\temp
 }
-\node[font=\sffamily\scriptsize, align=left, anchor=west, fill=white, inner sep=1.5pt] at (axis cs:206,40)
-  {\textbf{\#200}\\ SEEN 56.06\,\%\\ DEPTH 55.55\,\%};
-\node[font=\sffamily\scriptsize, align=right, anchor=east, fill=white, inner sep=1.5pt] at (axis cs:444,66)
-  {\textbf{\#450}\\ SEEN 96.74\,\%\\ DEPTH 95.96\,\%};
-\node[font=\sffamily\scriptsize, align=right, anchor=east, fill=white, inner sep=1.5pt] at (axis cs:536,40)
-  {\textbf{\#542} (stop)\\ SEEN 99.00\,\%\\ DEPTH 98.28\,\%};
+\node[font=\sffamily\scriptsize, align=right, anchor=east, fill=white, inner sep=1.5pt] at (axis cs:161,66)
+  {\textbf{\#167}, last before\\the first global jump\\ SEEN 53.17\,\%};
+\node[font=\sffamily\scriptsize, align=right, anchor=east, fill=white, inner sep=1.5pt] at (axis cs:294,98)
+  {\textbf{\#300}\; SEEN 89.29\,\%\\ DEPTH 88.60\,\%};
+\node[font=\sffamily\scriptsize, align=left, anchor=west, fill=white, inner sep=1.5pt] at (axis cs:362,68)
+  {\textbf{\#356} (stop)\\ SEEN 100.00\,\%\\ DEPTH 99.26\,\%};
+\fill[black!45] (axis cs:542,99) circle (1.6pt);
+\node[font=\sffamily\scriptsize, align=right, anchor=north east, text=black!65, inner sep=1.5pt] at (axis cs:556,95)
+  {v0 stops at \#542,\\ SEEN 99.00\,\%};
 \end{axis}
 \end{tikzpicture}
 \caption{\textbf{Growth of \textmd{\textsc{seen}} and \textmd{\textsc{depth}} with fixation number} (\truth{CONTROLLER-TIME}, MEASURED,
-official run). Ticks along the bottom mark the 219 global saccades. The two curves nearly coincide because almost
-every direction that was looked at also returned depth. Three phases are visible: fast local exploration (few global
-jumps before \#200); a mixed phase in which global jumps become frequent (\#201--\#450); and a long tail of single
-global jumps into small holes (\#451--\#542).}
+official run; the dashed curve is the first edition's official run). Ticks along the bottom mark the 40 global saccades.
+\textsc{seen} and \textsc{depth} nearly coincide because almost every direction that was looked at also returned depth.
+The curve is nearly straight up to the stop, where v0's flattens into a long tail.}
 \label{fig:growth}
 \end{figure}
 
-\paragraph{Three phases.} The growth curve has three distinct regimes (Table~\ref{tab:phases}).
+\paragraph{Steady growth.} The run has no long tail (Table~\ref{tab:phases}).
 \begin{itemize}
-  \item \emph{Local exploration.} For the first 68 fixations the explorer never needs to jump: local walks alone
-        cover \pct{19.6} of the sphere. Through \#200 it makes 195 local and only 4 global saccades, and
-        \textsc{seen} rises almost linearly to \pct{56.06}.
-  \item \emph{Mixed exploration.} Between \#201 and \#450, local walks increasingly run into explored territory, and
-        global jumps make up nearly half the moves (123 of 250). \textsc{seen} reaches \pct{96.74}.
-  \item \emph{Hole filling.} After \#450 all 92 moves are global, each into one small isolated hole. The mean
-        \textsc{seen} gain falls to \pct{0.025} per fixation (minimum \pct{0.015}).
+  \item \emph{Local exploration.} For the first 167 fixations the explorer never needs to jump: local walks alone see
+        \pct{53.17} of the sphere, gaining \pct{0.32} per fixation on average.
+  \item \emph{Mixed exploration.} Between \#168 and \#300, local walks begin to run into explored territory, and about
+        one move in eight is a jump. \textsc{seen} reaches \pct{89.29}.
+  \item \emph{Closing.} The last 56 fixations clear the lattice gazes that the walks left behind. Of these, 24
+        are jumps, but each fixation still gains \pct{0.19} on average, and the last move is a local one. \textsc{seen}
+        passes \pct{99} at \#347.
 \end{itemize}
 
 \begin{table}[h]
 \centering\small
-\caption{Exploration phases (MEASURED, official run; values at the end of each phase).}
+\caption{Exploration phases (MEASURED, official run; \textsc{seen} and \textsc{depth} at the end of each phase).}
 \label{tab:phases}
 \begin{tabular}{@{}l c c c c@{}}
 \toprule
 fixations & local & global & \textsc{seen} & \textsc{depth} \\
 \midrule
-1--200   & 195 & 4   & \pct{56.06} & \pct{55.55} \\
-201--450 & 127 & 123 & \pct{96.74} & \pct{95.96} \\
-451--542 & 0   & 92  & \pct{99.00} & \pct{98.28} \\
+1--167   & 166 & 0 & \pct{53.17} & \pct{52.56} \\
+168--300 & 117 & 16 & \pct{89.29} & \pct{88.60} \\
+301--356 & 32 & 24 & \pct{100.00} & \pct{99.26} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -858,11 +952,11 @@ fixations & local & global & \textsc{seen} & \textsc{depth} \\
 \paragraph{The final reconstruction.} Figure~\ref{fig:final} compares the reconstruction with the independent reference.
 Projected back onto the sphere, the final map reproduces the room's appearance (RGB), its metric layout (depth) and,
 for visualization only, its object structure (oracle instance labels). The 3-D view shows the room as one coherent
-metric model. Post hoc, \pct{98.32} of the first-hit reference solid angle lies within 12\,mm of the map
-(\pct{98.52} of reference cells). Covered cells are typically much closer than the threshold: the median distance to
-the nearest surfel is 0.73\,mm. What remains has two causes. One is the 184 small \textsc{unseen} holes, each smaller
-than 0.002\,sr. The other is thin slivers along depth edges, where the reference ray from the head origin meets a
-surface that the binocular measurement did not reach.
+metric model. Post hoc, \pct{98.82} of the first-hit reference solid angle lies within 12\,mm of the map
+(\pct{98.93} of reference cells). Covered cells are typically much closer than the threshold: the median distance to
+the nearest surfel is 0.71\,mm. The remaining \pct{1.18} is not explained by unexplored directions, since every
+cell was seen. Its cause has not been measured. The likely one is thin slivers along depth edges, where the reference ray from
+the head origin meets a surface that is hidden from one of the eyes, and which no gaze of a fixed head can recover.
 
 \begin{figure}[tbp]
 \centering
@@ -898,36 +992,102 @@ surface that the binocular measurement did not reach.
 oracle instance labels (\truth{DERIVED}; instance colours are \truth{ORACLE / VISUALIZATION ONLY} and played no role
 in the run). Stippled grey = nothing reconstructed in that direction.
 (b) The independent Blender reference at 0.5\degr{} (\truth{REFERENCE / EVALUATION}, never available during control).
-(c) The 16.5-million-surfel map seen from above and behind the head, with the ceiling removed for display
+(c) The 16.9-million-surfel map seen from above and behind the head, with the ceiling removed for display
 (\truth{DERIVED}).
-(d) Post-hoc evaluation over the reference sphere: \pct{98.32} of the first-hit reference solid angle is
-reconstructed within 12\,mm. The misses are small holes and thin depth-edge slivers; the windows (white) have no
-first hit. Panels (a)--(c) are images from the frozen demonstration, whose control path the official reproduction
-matches bitwise.}
+(d) Post-hoc evaluation over the reference sphere: \pct{98.82} of the first-hit reference solid angle is
+reconstructed within 12\,mm; the windows (white) have no first hit. Panels (a)--(c) are images from the accepted
+demonstration of this baseline, made from the frozen run that the official reproduction matches bitwise.}
 \label{fig:final}
 \end{figure}
 
 % ================================================================ 12
+\section{Three experiments on where gaze may land}\label{sec:experiments}
+
+The present baseline is itself a product of the playground. The first edition ended by asking \emph{which component to
+replace next}. The first component to be replaced was the set of gazes the policy may choose from. Rendering,
+correspondence, triangulation, fusion, the coverage grid and the evaluation did not change, and the acceptance criteria
+of each experiment were declared before its run. Table~\ref{tab:experiments} compares the four runs.
+
+\paragraph{The problem.} v0 chose its local candidates in a continuous tangent frame: eight neighbours at fixed offsets,
+7.2\degr{} to the side or about 10.1\degr{} along a diagonal, eligible if at least a quarter of the footprint was
+unseen. A diagonal step shows more new area than a side step (\pct{82.5} of the footprint against \pct{58}), so the walks
+tended to move in diagonal staircases and left triangular slivers behind them, too small for any local step. Only global jumps
+could reach them, one sliver per jump. The last 180 fixations of v0 were all global jumps, and it still stopped with 184
+unseen holes.
+
+\begin{table}[t]
+\centering\small
+\caption{The first edition's baseline and three gaze-lattice experiments, same scene and same sensor (MEASURED, each from
+its own run). Coverage within 12\,mm is the fraction of the first-hit reference solid angle. The all-global
+tail counts the jumps after the last local saccade. ``Near-axis'' is the \textsc{depth} fraction of the solid angle
+within 15\degr{} of the eye baseline. The present baseline's column is the official run.}
+\label{tab:experiments}
+\begin{tabularx}{\linewidth}{@{}X r r r r@{}}
+\toprule
+ & v0 & pitch rings & \textbf{baseline rings} & 2\degr{} cap \\
+\midrule
+lattice gazes & --- & 496 & \textbf{356} & 346 \\
+fixations to the stop & 542 & 496 & \textbf{356} & 346 \\
+fixations to \pct{99} \textsc{seen} & 542 & 472 & \textbf{347} & 340 \\
+local / global saccades & 322 / 219 & 460 / 35 & \textbf{315 / 40} & 309 / 36 \\
+all-global tail (fixations) & 180 & 8 & \textbf{0} & 4 \\
+final \textsc{seen} & \pct{99.00} & \pct{100.00} & \textbf{\pct{100.00}} & \pct{100.00} \\
+final \textsc{depth} & \pct{98.28} & \pct{99.31} & \textbf{\pct{99.26}} & \pct{99.20} \\
+\textsc{unseen} cells (holes) & 640 (184) & 0 & \textbf{0} & 0 \\
+coverage within 12\,mm & \pct{98.32} & \pct{98.82} & \textbf{\pct{98.82}} & \pct{98.83} \\
+near-axis \textsc{depth} & \pct{92.06} & \pct{93.10} & \textbf{\pct{93.31}} & \pct{93.31} \\
+surfels (millions) & 16.52 & 16.70 & \textbf{16.94} & 16.97 \\
+wall time & 733\,s & 665\,s & \textbf{413\,s} & 399\,s \\
+\midrule
+outcome & first baseline & accepted & \textbf{present baseline} & accepted, not adopted \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Pitch rings: does a fixed covering lattice remove the holes?} The first experiment restricted every gaze to a
+lattice of 496 views on rings of constant pitch (Figure~\ref{fig:lattice}a), made any neighbour with unseen area
+eligible, and replaced the jump to the deepest unseen cell by a jump to the lattice view with the most unseen area. The
+holes disappeared, and the all-global tail fell from 180 fixations to 8. Coverage within 12\,mm rose by half a point,
+from where the eyes looked alone. But each of the 496 gazes was fixated exactly once, and many added little: 117 of the
+460 local steps went to views that were less than a quarter unseen.
+
+\paragraph{Baseline rings: does aligning the lattice with the eyes make it sparser?} The second experiment changed only
+the construction of the lattice, from rings of constant pitch to rings about the eye baseline
+(Figure~\ref{fig:lattice}b). This saved 140 fixations (\pct{28}) and about 250\,s, with no unseen cell, no tail and the same
+coverage within 12\,mm (0.98823 of the solid angle in both runs). The median unseen fraction of a chosen local view rose
+from 0.60 to 0.85. This lattice became the present baseline.
+
+\paragraph{A 2\degr{} cap: do gazes closer to the baseline axis help?} The third experiment moved the outermost rings from
+6\degr{} to 2\degr{} from the axis, which saves 10 more gazes. It changed almost nothing else. In particular, the coverage
+state of every cell within 15\degr{} of the axis was identical to the baseline's, cell for cell: looking closer to the
+axis does not add depth there. The gain was judged too small to adopt.
+
+\paragraph{What the experiments show together.} The fixation count of a lattice run equals the size of its lattice, in
+all three cases. Fixations were saved by geometry---by fitting the set of views to the shape and orientation of the
+footprint---and not by a better rule for choosing among views. Section~\ref{sec:discussion} returns to this point.
+
+% ================================================================ 13
 \section{Discussion}\label{sec:discussion}
 
 \paragraph{What the result establishes.} Within its controlled setting, the experiment supports five observations.
 \begin{enumerate}
   \item \emph{Narrow measurements accumulate into a whole scene.} Repeated 12\degr{} binocular measurements, each
         expressed in one fixed frame and fused into one map, add up to a nearly complete metric representation of the
-        first-hit 360\degr{} scene: \pct{98.32} of the reference solid angle within 12\,mm, after 542 fixations.
-  \item \emph{A very simple policy is enough here.} The greedy rule has one score and two thresholds, and it uses no
-        model of the scene beyond a 1\degr{} coverage grid. It stopped on its own at \pct{99} coverage, without
-        stalling.
-  \item \emph{Local and global gaze are complementary.} Local saccades exploit what the current fixation measured:
-        they follow surfaces. Global saccades exploit what the memory knows: they go where nothing has been seen.
-        Neither alone would suffice. Local walks stall at boundaries of explored territory, and pure global jumps
-        would ignore the continuity that makes local walks efficient early on.
+        first-hit 360\degr{} scene: \pct{98.82} of the reference solid angle within 12\,mm, after 356 fixations.
+  \item \emph{A very simple policy is enough here.} The greedy rule has one score and one threshold, and it uses no
+        model of the scene beyond a 1\degr{} coverage grid. On a covering lattice it stops on its own, with the whole
+        sphere seen and without a tail.
+  \item \emph{Local and global gaze play different roles.} Local saccades exploit what the current fixation measured:
+        they follow surfaces, in short steps. Global saccades exploit what the memory knows: they go where nothing has
+        been seen. Local walks alone would stall at the boundaries of explored territory. Jumps alone would also
+        complete the lattice, but without the continuity of the walks.
   \item \emph{Memory turns a narrow fovea into a wide-field observer.} At no moment does the system see more than
         12\degr{} in detail. Persistent memory---the map for geometry, the coverage sphere for attention---is what makes
         the accumulated percept wide.
   \item \emph{The architecture is separable.} Observation, correspondence, triangulation, fusion, coverage and policy
         meet at narrow, explicit interfaces. The truth-stripped correspondence interface is the clearest example, and
-        each of these services can be replaced independently (Section~\ref{sec:extension}).
+        each of these services can be replaced independently (Section~\ref{sec:extension}). The change from v0 to the present
+        baseline used exactly this property: one source file of the explorer changed.
 \end{enumerate}
 
 \paragraph{What it does not establish.} The experiment says nothing about natural correspondence: matching was perfect
@@ -945,19 +1105,21 @@ when attention is driven by the reconstructed 3-D map? Map-driven frontiers coul
 low-support regions or surfaces seen only at grazing angles. Whether that reduces the fixation count, improves the
 geometry, or both, is exactly the kind of question the playground is built to answer.
 
-\paragraph{The late global tail.} After \#450, the explorer spends 92 fixations clearing small holes one at a time,
-each jump gaining on average \pct{0.025} of the sphere. Each hole is the size of a fraction of the fovea, so most of
-each fixation re-measures known territory. This is not a defect to explain away. It is useful evidence about the
-simple policy. A global rule that picks the \emph{largest} hole regardless of distance spends many long saccades on
-small gains. Ordering the remaining holes into a short tour, or covering several holes per fixation, are obvious
-alternatives---and they are measurable against this baseline.
+\paragraph{What is left for gaze selection to decide.} The lattice improved both coverage and cost, and it also narrowed what
+the policy controls. No gaze of the lattice is redundant, so any run that sees the whole sphere must visit all 356. The policy
+decides the \emph{order} of the fixations, not their number: when each region is seen, how long the eye movements are,
+and what is known early if the run is cut short. For the goal of this report, complete coverage of a static scene, a
+schedule fixed in advance would end with the same coverage after the same number of fixations. Active selection has to
+earn its place on other goals: reaching a useful reconstruction early, spending more fixations where the geometry needs
+them, or answering a question about the scene, as Yarbus's observers did. The fixed lattice makes such comparisons
+clean, because it supplies the non-adaptive reference that an adaptive policy must beat.
 
 \paragraph{On the oracle assumption.} PERFECT correspondence removes matching errors and missed matches. This report
 does not estimate how natural stereo would change the measured coverage or precision. The design does guarantee,
 though, that the comparison can be made cleanly: a natural matcher plugs into the same interface, and everything
 downstream stays fixed.
 
-% ================================================================ 13
+% ================================================================ 14
 \section{The playground}\label{sec:extension}
 
 The accepted baseline is intentionally not optimal. Its value is that it is complete, simple, explicit and exactly
@@ -966,8 +1128,9 @@ reproducible, so that the effect of changing one component can be measured. The 
 \sffamily change ONE component $\;\rightarrow\;$ compare against the official baseline $\;\rightarrow\;$ measure the
 causal effect
 \end{center}
-Table~\ref{tab:extension} lists the replaceable components and Figure~\ref{fig:extension} shows where they sit in the
-loop.
+Section~\ref{sec:experiments} is a worked example. Table~\ref{tab:extension} lists the replaceable components and
+Figure~\ref{fig:extension} shows where they sit in the loop. The standalone repository (Section~\ref{sec:standalone}) is
+the recommended starting point.
 
 \begin{table}[h]
 \centering\small
@@ -985,9 +1148,11 @@ map representation & flat float64 surfel arrays & compact surfels; voxel / TSDF 
 fusion & 12-mm snapshot association, support-weighted mean & confidence weighting; outlier rejection; de-duplication \\
 coverage representation & 1\degr{} \textsc{unseen}/\textsc{seen}/\textsc{depth} sphere & finer or equal-area grids;
   graded confidence \\
-local gaze policy & 8 neighbours, edge support $\times$ unseen gain & map-driven 3-D frontiers; information gain \\
-global gaze policy & deepest cell of the largest unexplored region & nearest-hole or tour ordering of holes \\
-stopping rule & \textsc{seen} $\ge \pct{99}$, cap, no candidate & depth- or quality-based stop; time budget \\
+gaze lattice & 356 gazes on rings about the eye baseline & a sparser, adaptive or scene-dependent lattice \\
+local gaze policy & lattice neighbours within 16\degr{}, edge support $\times$ unseen gain & map-driven 3-D frontiers;
+  information gain \\
+global gaze policy & lattice gaze with the largest unseen gain & nearest useful gaze; tour ordering \\
+stopping rule & no lattice gaze adds unseen area; cap & depth- or quality-based stop; time budget \\
 segmentation / semantics & none in control (oracle labels for figures) & natural segmentation; object-aware attention \\
 head motion & none: fixed head & head pose as an action; better-conditioned stereo \\
 visualization & overview figure, offline demo replay & interactive viewer; web presentation \\
@@ -1010,14 +1175,15 @@ visualization & overview figure, offline demo replay & interactive viewer; web p
 \node[comp=oiblue]   (map) at (7.8,0.95) {\textbf{map representation}\\ surfel arrays};
 \node[comp=oiblue]   (fus) at (7.8,-0.35) {\textbf{fusion}\\ 12-mm association};
 \node[comp=oiblue]   (cov) at (7.8,-1.65) {\textbf{cyclopean coverage}\\ 1\degr{} sphere};
-\node[comp=oiverm]   (loc) at (12.05,0.95) {\textbf{local gaze policy}\\ edge $\times$ unseen gain};
-\node[comp=oiverm]   (glo) at (12.05,-0.35) {\textbf{global gaze policy}\\ deepest unseen cell};
-\node[comp=oiverm]   (stp) at (12.05,-1.65) {\textbf{stopping rule}\\ SEEN $\ge \pct{99}$};
+\node[comp=oiverm]   (lat) at (12.05,1.6) {\textbf{gaze lattice}\\ 356 covering views};
+\node[comp=oiverm]   (loc) at (12.05,0.3) {\textbf{local gaze policy}\\ edge $\times$ unseen gain};
+\node[comp=oiverm]   (glo) at (12.05,-1.0) {\textbf{global gaze policy}\\ largest unseen gain};
+\node[comp=oiverm]   (stp) at (12.05,-2.3) {\textbf{stopping rule}\\ no view adds area};
 \begin{scope}[on background layer]
   \node[group, fit=(ren)(mat)] (gobs) {};
   \node[group, fit=(meas)] (gmeas) {};
   \node[group, fit=(map)(fus)(cov)] (gmem) {};
-  \node[group, fit=(loc)(glo)(stp)] (gpol) {};
+  \node[group, fit=(lat)(loc)(glo)(stp)] (gpol) {};
 \end{scope}
 \node[grp, anchor=north] at (gobs.south) {OBSERVATION SERVICE};
 \node[grp] at (gmeas.north) {MEASUREMENT};
@@ -1030,16 +1196,16 @@ visualization & overview figure, offline demo replay & interactive viewer; web p
 \draw[flow] ($(gmeas.east)+(0,-0.2)$) -- ++(0.3,0) |- (cov.west);
 \draw[flow] (fus.north) -- (map.south);
 \draw[flow] (cov.east) -- node[note, below]{$S$, $V$} (gpol.west |- cov.east);
-\draw[flow] (gmeas.south) -- ++(0,-1.45) -| node[note, pos=0.27, below]{valid-geometry evidence of the current fixation}
+\draw[flow] (gmeas.south) -- ++(0,-2.35) -| node[note, pos=0.27, below]{valid-geometry evidence of the current fixation}
   (gpol.south);
-\draw[flow] (gpol.east) -- ++(0.25,0) |- ($(ren.north)+(0,1.05)$) node[note, pos=0.75, above]{next gaze} -- (ren.north);
+\draw[flow] (gpol.east) -- ++(0.25,0) |- ($(ren.north)+(0,1.65)$) node[note, pos=0.75, above]{next gaze} -- (ren.north);
 % the absent edge
 \draw[->, line width=0.85pt, dash pattern=on 2.5pt off 2pt, oiverm!85!black] (map.east) -- node[above, note,
-  text=oiverm!85!black, text width=1.4cm]{future: map-driven attention} (gpol.west |- map.east);
+  font=\sffamily\tiny, text=oiverm!85!black, text width=1.4cm]{future:\\ map-driven\\ attention} (gpol.west |- map.east);
 % cross-cutting
-\node[comp=black] (seg) at (2.4,-4.35) {\textbf{segmentation / semantics}\\ none in control};
-\node[comp=black] (head) at (6.4,-4.35) {\textbf{head motion}\\ fixed head};
-\node[comp=black] (vis) at (10.4,-4.35) {\textbf{visualization}\\ overview, demo replay};
+\node[comp=black] (seg) at (2.4,-5.05) {\textbf{segmentation / semantics}\\ none in control};
+\node[comp=black] (head) at (6.4,-5.05) {\textbf{head motion}\\ fixed head};
+\node[comp=black] (vis) at (10.4,-5.05) {\textbf{visualization}\\ overview, demo replay};
 \begin{scope}[on background layer]\node[group, fit=(seg)(head)(vis)] (gx) {};\end{scope}
 \node[grp] at (gx.north) {CROSS-CUTTING};
 \end{tikzpicture}
@@ -1055,7 +1221,8 @@ directions and the current fixation's evidence only.}
 \begin{itemize}
   \item \emph{natural stereo}, through the truth-stripped correspondence interface;
   \item \emph{map-driven frontier exploration}, closing the loop from $M$ to the policy;
-  \item \emph{smarter global saccade ordering} for the hole-filling tail;
+  \item \emph{adaptive gaze}, judged by what is reconstructed early rather than by the final coverage;
+  \item a \emph{quality evaluation} in the standalone playground, as a tool for every other experiment;
   \item \emph{compact map representations} that keep fusion semantics while cutting memory and time;
   \item \emph{natural segmentation and semantics}, to give attention an object-level vocabulary without oracles;
   \item a \emph{moving head}, so that stereo can be re-centred where it is poorly conditioned;
@@ -1063,9 +1230,9 @@ directions and the current fixation's evidence only.}
   \item \emph{actual foveated, variable-resolution sensing}, replacing the uniform render with a retina-like sampling.
 \end{itemize}
 Each of these changes one row of Table~\ref{tab:extension}. Each can be judged against the same frozen numbers:
-fixations to \pct{99} \textsc{seen}, the growth curve, first-hit coverage, map size and time.
+fixations to the stop, the growth curve, first-hit coverage, map size and time.
 
-% ================================================================ 14
+% ================================================================ 15
 \section{Limitations}\label{sec:limitations}
 
 The baseline is defined by its limitations as much as by its results. Stating them precisely is what makes it usable
@@ -1083,26 +1250,28 @@ as a reference.
         it affects display only.
   \item \textbf{First-hit evaluation.} The target is what is visible from the head origin. Hidden and occluded
         surfaces are outside the target set.
-  \item \textbf{An unsophisticated greedy trajectory}, with a diagonal bias in local walks, triangular holes and a long
-        hole-filling tail.
+  \item \textbf{A fixed set of views.} The fixation count is the size of the lattice. The policy orders the views; it
+        neither skips one nor adds one.
+  \item \textbf{Coverage is counted per 1\degr{} cell centre.} ``The whole sphere'' means every cell of that grid.
   \item \textbf{The map is not used for control.} The policy never consults the reconstruction.
-  \item \textbf{Storage is not optimized}: about 1\,GB for the final map and 2.2\,GB per run.
+  \item \textbf{Storage is not optimized}: about 1\,GB for the final map and 2\,GB per run.
   \item \textbf{One demonstrated scene.} Nothing here shows transfer to other environments.
 \end{itemize}
 
-% ================================================================ 15
+% ================================================================ 16
 \section{Conclusion}\label{sec:conclusion}
 
 We set out to ask whether a narrow, spatially selective binocular observer could build a persistent 3-D
 representation of its surroundings by choosing where to look. In a controlled synthetic setting it can. A loop of
-fixation, local metric reconstruction, persistent memory and a simple greedy saccade rule observed \pct{99} of the
-sphere in 542 fixations, and reconstructed \pct{98.32} of the first-hit reference solid angle within 12\,mm. The
-implementation reproduces this result bitwise.
+fixation, local metric reconstruction, persistent memory and a simple greedy saccade rule observed the whole sphere in
+356 fixations, and reconstructed \pct{98.82} of the first-hit reference solid angle within 12\,mm. The implementation
+reproduces this result bitwise, in the research repository and in a standalone one.
 
-The important result is not that a greedy policy is optimal; it plainly is not. It is that a small, explicit
-active-foveal loop is enough to produce a complete and reproducible computational baseline. That changes the question.
-It is no longer \emph{whether} active foveal reconstruction can work, but \emph{which component to replace next}, and
-by how much the change helps.
+The first edition closed by moving the question from \emph{whether} active foveal reconstruction can work to \emph{which
+component to replace next}. One component has since been replaced, and the effect could be stated exactly: a third fewer
+fixations, no holes, and slightly better coverage. The gain came from the geometry of the views. The more
+interesting half of active vision, choosing where to look because of what has already been understood, is still open, and
+there is now a complete, reproducible and non-adaptive reference to measure it against.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
@@ -1114,34 +1283,51 @@ by how much the change helps.
 \paragraph{Repository and tags.}
 \begin{itemize}
   \item repository: \url{https://github.com/visgraf/f3d-vision}
-  \item official baseline: annotated tag \code{greedy-foveal-playground-baseline} (commit \code{203a70c})
-  \item frozen prototype implementation: tag \code{greedy-foveal-explorer-v0-impl}
-  \item frozen demonstration: tag \code{greedy-foveal-explorer-v0-demo}
+  \item standalone playground: \url{https://github.com/visgraf/foveal-playground}
+  \item official baseline: annotated tag \code{greedy-foveal-playground-baseline-2}; the experiment it promotes: tag
+        \code{playground-2-sparse-lattice}
+  \item the other two experiments: tags \code{playground-1-gaze-lattice} and \code{playground-3-cap-2deg}
+  \item the first edition of this report: tag \code{active-foveal-3d-vision-tech-report}; its baseline, v0: tag
+        \code{greedy-foveal-playground-baseline}
 \end{itemize}
 
 \paragraph{Canonical documents.}
 \begin{itemize}
   \item architecture (the canonical technical description):\\ \code{docs/architecture/greedy-foveal-playground.md}
   \item official reproduction and equivalence evidence:\\
-        \code{docs/engineering/greedy-foveal-playground-baseline-report.md}
-  \item proof-of-concept closure, with the hashes of the frozen run and demo:\\
-        \code{docs/prototype/greedy-foveal-explorer-v0-closure.md}
+        \code{docs/engineering/sparse-lattice-baseline-report.md}
+  \item the three experiments:\\
+        \code{docs/playground/gaze-lattice-report.md},\\
+        \code{docs/playground/sparse-lattice-report.md},\\
+        \code{docs/playground/cap-2deg-report.md}
+  \item the standalone playground (in its own repository):\\
+        \code{docs/architecture.md}, \code{docs/provenance.md}
 \end{itemize}
 
-\paragraph{Commands.} From the repository root (Blender 5.2.1 with an OPTIX GPU; about 12 minutes on an RTX 4090):
+\paragraph{Commands.} From the root of the research repository (Blender 5.2.1 with an OPTIX GPU; about 8 minutes on an
+RTX 4090):
 {\footnotesize
 \begin{verbatim}
 .venv/bin/python tools/greedy_foveal/run.py explore  --run RUN --max-fix 600 --spp 64
 .venv/bin/python tools/greedy_foveal/run.py evaluate --run RUN
 .venv/bin/python tools/greedy_foveal/run.py checks   --run RUN
 .venv/bin/python tools/greedy_foveal/check_equivalence.py run --run RUN \
-    --baseline previews/greedy-foveal-explorer-v0-grow600 --known-answer
+    --baseline previews/playground-sparse-lattice --known-answer
+\end{verbatim}}
+\noindent From the root of the standalone playground, which needs no earlier run:
+{\footnotesize
+\begin{verbatim}
+.venv/bin/python tools/greedy_foveal/run.py explore   --run RUN --max-fix 600 --spp 64
+.venv/bin/python tools/greedy_foveal/run.py checks    --run RUN
+.venv/bin/python tools/greedy_foveal/compare.py check --run RUN
 \end{verbatim}}
 
-\paragraph{Measured source of this report.} All MEASURED values come from the official reproduction run
-(\nolinkurl{previews/greedy-foveal-official-baseline/}, freeze record SHA-256 \code{6bc9b190\ldots}). It was made from
-commit \code{b77b1d9} and is bitwise equivalent to the frozen run in every control-path product. The figures were
-produced by \nolinkurl{docs/technical-report/make_figures.py} from that run and from the frozen demonstration's images.
-No scene was rendered for this report. \nolinkurl{figures/figure-sources.json} records the hash of every input and output.
+\paragraph{Measured source of this report.} Unless a sentence names another run, MEASURED values come from the official
+reproduction run (\nolinkurl{previews/greedy-foveal-official-baseline-2/}, freeze record SHA-256 \code{e090d629\ldots}). It
+was made from commit \code{a5f1aae} and is bitwise equivalent to the frozen run in every control-path product. The other
+columns of Table~\ref{tab:experiments} come from the reports listed above. The figures were produced by
+\nolinkurl{docs/technical-report/make_figures.py} from the official run, from the accepted demonstration's images and,
+for Figure~\ref{fig:lattice}, from the lattice construction alone. No scene was rendered for this report.
+\nolinkurl{figures/figure-sources.json} records the hash of every input and output.
 
 \end{document}
