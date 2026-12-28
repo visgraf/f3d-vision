@@ -1,13 +1,17 @@
 # Active Foveal 3-D Vision — technical report
 
-**Status: SECOND EDITION, DRAFT — REVIEW PENDING** (December 2026). The text is complete. Some figures and 11 numbers
-await a step on the workstation; they are marked in the draft. Contract:
-[`docs/presentation/tech-report-2-contract.md`](../presentation/tech-report-2-contract.md).
+**Status: SECOND EDITION, ACCEPTED** by Luiz on 2026-12-28. Tag `active-foveal-3d-vision-tech-report-2`.
 
-**The accepted first edition** (October 2026) is at tag `active-foveal-3d-vision-tech-report`
+    ACTIVE_FOVEAL_3D_VISION_TECH_REPORT_2_ACCEPTED
+
+Accepted PDF: `active-foveal-3d-vision.pdf`, sha256
+`459133549f20cc60c8c29545554574ffbb32fea8f3d39599a7c32450eafa2db3` (23 A4 pages). It was built at `4939e9c`, and acceptance
+did not change it. Contract and report: [`tech-report-2-contract.md`](../presentation/tech-report-2-contract.md),
+[`tech-report-2-report.md`](../presentation/tech-report-2-report.md).
+
+**The first edition** (October 2026) stays at tag `active-foveal-3d-vision-tech-report`
 (`ACTIVE_FOVEAL_3D_VISION_TECH_REPORT_ACCEPTED`; PDF sha256
-`43f165247a18b50ce3b7f46c2cebf179c5f31952a0c646791232e2d4775669b5`, 20 A4 pages). Until the workstation step, the PDF in
-this directory is still that one.
+`43f165247a18b50ce3b7f46c2cebf179c5f31952a0c646791232e2d4775669b5`, 20 A4 pages).
 
 *Active Foveal 3-D Vision: A Fixate–Reconstruct–Saccade Playground for 360-Degree Scene Reconstruction* documents the
 official Greedy Foveal Playground baseline. It presents the system as a controlled proof of concept and reproducible

@@ -1,7 +1,7 @@
 # The technical report, second edition: workstation report
 
-**Status: EXECUTED, REVIEW PENDING.** Machine half of the acceptance: C1–C5 pass and N1 fails, as required. The
-reading half (Luiz reads the PDF) is open. Contract: [`tech-report-2-contract.md`](tech-report-2-contract.md).
+**Status: EXECUTED and ACCEPTED** by Luiz on 2026-12-28 (section "Acceptance"). Machine half of the acceptance: C1–C5
+pass and N1 fails, as required. Reading half: Luiz read the PDF. Contract: [`tech-report-2-contract.md`](tech-report-2-contract.md).
 
 | item | value |
 |---|---|
@@ -87,3 +87,23 @@ the draft's, but they are pixel-identical (maximum difference 0).
   the PDF in the directory is the first edition's. That is no longer true. It is text, outside the permitted fixes, so
   it was left for the acceptance commit.
 - Contract section 8 (the wording of Section 13) remains open for Luiz.
+
+## Acceptance
+
+**Luiz's decision (2026-12-28): ACCEPTED** ("I read it and accept the second edition"). Tag
+`active-foveal-3d-vision-tech-report-2`. The PDF is the one built in this step, unchanged. Section 13 stays as written.
+
+**ClaudeChat review**, from GitHub at `4939e9c` (ClaudeChat sandbox):
+
+- **Scope.** Against `cc7ddf8`, the `.tex` changes only label placement and size. `make_figures.py`, the contract, `tools/`
+  and the four growth CSVs are unchanged.
+- **Hashes.** The 23 outputs match `figures/figure-sources.json`. The run's `trajectory.json`, `coverage.npz` and
+  `evaluation.json`, `demo-final.png` and the six panoramas match the hashes in the accepted reports.
+- **Figure 3, decoded cell by cell,** gives the SEEN and DEPTH fractions of the signature in visgraf/foveal-playground at
+  #50, #200, #300 and #356. The final state's digest equals the signature's; 428 cells are SEEN without depth.
+- **Figure 7 (d), decoded,** gives 253,023 of 255,758 cells and 0.98823 of the first-hit solid angle.
+- **Values.** 6,974 + 53,725 = 60,699. `PtsMin`, 16,730, is the minimum that the Playground-3 report gives for the θ = 6°
+  ring of the same baseline.
+- **PDF.** A rebuild from the pushed source gives identical extracted text.
+
+The README of `docs/technical-report/`, listed above as out of date, is corrected in the acceptance commit.

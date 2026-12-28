@@ -1,6 +1,6 @@
 # The technical report, second edition: contract
 
-**Status: READY, not executed.** Requested by Luiz on 2026-12-28, who named the branch the same day: update the technical report of this repository with
+**Status: EXECUTED and ACCEPTED** (2026-12-28; see [the report](tech-report-2-report.md), section "Acceptance"). Requested by Luiz on 2026-12-28, who named the branch the same day: update the technical report of this repository with
 the latest results of `visgraf/foveal-playground`. Presentation only. ClaudeChat wrote this contract, the text and the
 figure script; Claude Code finishes the figures and the PDF on the workstation.
 
@@ -79,5 +79,5 @@ PDF's sha256 and page count; every fix and deviation.
 
 ## 8. Open for Luiz
 
-- The wording of Section 13, "What is left for gaze selection to decide": on this lattice the policy decides the order
-  of the fixations, not their number.
+Closed. The wording of Section 13, "What is left for gaze selection to decide", was the one open item; Luiz accepted the
+report as written.

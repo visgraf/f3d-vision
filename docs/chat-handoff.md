@@ -8,9 +8,9 @@ the version before Governance-1 is kept in `docs/repository/chat-handoff-history
 
 | Field             | Value |
 |-------------------|-------|
-| Accepted main     | `11bfbf6`, tag `governance-1`: Governance-1 accepted; then a docs-only follow-up record |
+| Accepted main     | `4939e9c` plus its acceptance commit, tag `active-foveal-3d-vision-tech-report-2`: the technical report's second edition |
 | Active branch     | `main` |
-| Stage             | ENGINEERING / PRESENTATION, complete (Luiz, 2026-10-12). Luiz decides the next phase |
+| Stage             | ENGINEERING / PRESENTATION, complete (Luiz, 2026-10-12); the technical report was brought up to date on 2026-12-28. Luiz decides the next phase |
 | Official baseline | `tools/greedy_foveal/` = the Playground-2 sparse covering lattice, tag `greedy-foveal-playground-baseline-2`; any change must keep `tools/greedy_foveal/check_equivalence.py` passing |
 
 ## Active next step
@@ -24,6 +24,10 @@ technical note with Governance-1.
 
 The report holds the numbers; the line names the claim and where it lives.
 
+- **Technical report, second edition.** "Active Foveal 3-D Vision" now documents the sparse
+  covering lattice, the three gaze-lattice experiments and the standalone
+  visgraf/foveal-playground. Tag `active-foveal-3d-vision-tech-report-2`;
+  `docs/technical-report/active-foveal-3d-vision.pdf`, `docs/presentation/tech-report-2-report.md`.
 - **Governance-1.** The working agreement is three layers: kernel `CLAUDE.md`, shell
   `docs/process/shell.md`, state in this file; `tools/process/lint.py` keeps them
   coherent; process records in `docs/process/records/`. Tag `governance-1`;
@@ -44,8 +48,8 @@ The report holds the numbers; the line names the claim and where it lives.
   `docs/playground/gaze-lattice-visuals-report.md`.
 - **Working agreement: ClaudeChat replaces ChatGPT in the specification and review
   station** (`55ba7ba`).
-- **Technical report** "Active Foveal 3-D Vision". Tag
-  `active-foveal-3d-vision-tech-report`; `docs/technical-report/active-foveal-3d-vision.pdf`.
+- **Technical report, first edition** (the v0 baseline). Tag
+  `active-foveal-3d-vision-tech-report`.
 - **Engineering-1.** The official Greedy Foveal Playground baseline (v0 behavior,
   23 / 23 checks). Tag `greedy-foveal-playground-baseline`;
   `docs/engineering/greedy-foveal-playground-baseline-report.md`;
@@ -91,5 +95,8 @@ Earlier stages, all accepted; details in each report and in the history file:
 2. Controller line (historical, off the critical path): its open questions,
    design gaps, deferred cleanups and the Repository Stage Transition 1 items are
    items 1–5 of "Decision-critical open items" in the history file.
-3. Breadth-1 evaluation universe: how geometry rendered outside the 234-object
+3. Run evidence: a cleanup on 2026-11-30 left the Playground-2 run as the only complete run
+   of the official baseline on the workstation. Do not delete it or its demo cache
+   (`docs/process/records/2026-12-28-prevented-figure-script-removed-arrays.md`).
+4. Breadth-1 evaluation universe: how geometry rendered outside the 234-object
    catalog enters future evaluation. Intentionally open.
