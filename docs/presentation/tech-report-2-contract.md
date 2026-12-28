@@ -1,12 +1,12 @@
 # The technical report, second edition: contract
 
-**Status: DRAFT, not executed.** Requested by Luiz on 2026-12-28: update the technical report of this repository with
+**Status: READY, not executed.** Requested by Luiz on 2026-12-28, who named the branch the same day: update the technical report of this repository with
 the latest results of `visgraf/foveal-playground`. Presentation only. ClaudeChat wrote this contract, the text and the
 figure script; Claude Code finishes the figures and the PDF on the workstation.
 
 | item | value |
 |---|---|
-| branch | `presentation/tech-report-2` (PROPOSED name), from `main` `bbee8ef` |
+| branch | `presentation/tech-report-2`, from `main` `bbee8ef`; the head is named in the prompt |
 | first edition | tag `active-foveal-3d-vision-tech-report`: the v0 baseline, 542 fixations. The tag does not move. |
 | run documented | the frozen baseline run (Playground-2), `previews/playground-sparse-lattice/` (code `70d992e`, `freeze.json` sha256 `3f8bf4bd…4a7d`). Engineering-2's official reproduction is bitwise equal to it in every control-path product, but its `.npz` arrays were removed on 2026-11-30 ([record](../process/records/2026-12-28-prevented-figure-script-removed-arrays.md)). |
 | images | the accepted demo of the same run, `visuals/playground-sparse-lattice-demo/`, and its cache `previews/playground-sparse-lattice-demo-cache/` ([demo report](official-baseline-demo-report.md)) |
@@ -79,7 +79,5 @@ PDF's sha256 and page count; every fix and deviation.
 
 ## 8. Open for Luiz
 
-- The branch name.
-- The credits on the title page still name the first edition's surfaces (ChatGPT; Claude Code with Claude Opus 5.5).
 - The wording of Section 13, "What is left for gaze selection to decide": on this lattice the policy decides the order
   of the fixations, not their number.
